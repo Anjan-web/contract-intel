@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 
 from contract_intel import __version__
-from contract_intel.api import health
+from contract_intel.api import documents, health
 from contract_intel.config import get_settings
 from contract_intel.logging import configure_logging, request_id_ctx
 
@@ -43,6 +43,7 @@ def create_app() -> FastAPI:
         return response
 
     app.include_router(health.router)
+    app.include_router(documents.router)
     return app
 
 

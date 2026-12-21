@@ -1,6 +1,7 @@
 """Typed application configuration, loaded from env vars / .env and validated at startup."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,6 +16,11 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     log_json: bool = True
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/contract_intel"
+    # Ingestion
+    upload_dir: Path = Path("data/uploads")
+    max_upload_mb: int = 25
+    chunk_max_chars: int = 1200
+    chunk_overlap_chars: int = 150
     ##LLM
     llm_provider: Literal["ollama", "openai_compatible"] = "ollama"
     llm_base_url: str = "http://localhost:11434"

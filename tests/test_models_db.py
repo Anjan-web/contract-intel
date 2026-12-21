@@ -33,11 +33,13 @@ def test_deleting_document_cascades(db_session: Session) -> None:
     doc.chunks.append(Chunk(chunk_index=0, page_number=1, text="Governing law", embedding=_vec(1)))
     db_session.add(doc)
     db_session.flush()
+    doc_id = doc.id
 
     db_session.delete(doc)
     db_session.flush()
-    assert db_session.scalars(select(Page)).all() == []
-    assert db_session.scalars(select(Chunk)).all() == []
+    # Look only at this document's rows: the database may hold other documents.
+    assert db_session.scalars(select(Page).where(Page.document_id == doc_id)).all() == []
+    assert db_session.scalars(select(Chunk).where(Chunk.document_id == doc_id)).all() == []
 
 
 def test_vector_similarity_search(db_session: Session) -> None:
@@ -48,7 +50,10 @@ def test_vector_similarity_search(db_session: Session) -> None:
     db_session.flush()
 
     nearest = db_session.scalars(
-        select(Chunk).order_by(Chunk.embedding.cosine_distance(_vec(0.9))).limit(1)
+        select(Chunk)
+        .where(Chunk.document_id == doc.id)
+        .order_by(Chunk.embedding.cosine_distance(_vec(0.9)))
+        .limit(1)
     ).one()
     assert nearest.text == "near"
     assert nearest.page_number == 1
