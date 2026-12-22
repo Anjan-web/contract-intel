@@ -11,21 +11,37 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", env_prefix="CI_", extra="ignore"
     )
+
+    # Application
     app_name: str = "contract-intel"
     environment: Literal["local", "test", "staging", "production"] = "local"
-    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_json: bool = True
+
+    # Database
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/contract_intel"
+
     # Ingestion
     upload_dir: Path = Path("data/uploads")
     max_upload_mb: int = 25
     chunk_max_chars: int = 1200
     chunk_overlap_chars: int = 150
-    ##LLM
+
+    # Retrieval (Module 4). Models run on CPU through ONNX, so the GPU stays free for Ollama.
+    embedding_model: str = "BAAI/bge-small-en-v1.5"  # 384 dimensions, about 67 MB
+    # Set to an empty string to turn reranking off. bge-reranker-base is more accurate
+    # but about 1 GB, so the small MiniLM cross-encoder (about 80 MB) is the default.
+    reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    model_cache_dir: Path = Path("data/models")
+    index_batch_size: int = 32
+    search_candidates: int = 30  # per retriever (vector and keyword)
+    rerank_candidates: int = 20  # fused results passed to the reranker
+
+    # LLM (Module 5): provider-agnostic, Ollama by default
     llm_provider: Literal["ollama", "openai_compatible"] = "ollama"
     llm_base_url: str = "http://localhost:11434"
     llm_model: str = "qwen2.5:7b-instruct"
-    llm_api_key: str | None = None
+    llm_api_key: str | None = None  # only for hosted OpenAI-compatible endpoints
 
     @property
     def is_production(self) -> bool:

@@ -1,7 +1,7 @@
 [project]
 name = "contract-intel"
 version = "0.1.0"
-description = "Contract intelligence: RAG Q&A, structured extraction, risk flagging."
+description = "Contract intelligence platform: RAG Q&A, structured extraction and risk flagging."
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",
@@ -12,12 +12,18 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "alembic>=1.13",
     "pgvector>=0.3",
-    "pgvector>=0.3",
     "pymupdf>=1.24",
     "python-multipart>=0.0.9",
+    "fastembed>=0.5",
 ]
+
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "httpx>=0.27", "ruff>=0.6", "mypy>=1.11"]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
 
 [build-system]
 requires = ["setuptools>=68"]
@@ -43,10 +49,12 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
+
 [[tool.mypy.overrides]]
 module = ["pgvector.*"]
 ignore_missing_imports = true
+
 [[tool.mypy.overrides]]
-module = ["pymupdf.*"]
+module = ["pymupdf.*", "fastembed.*"]
 follow_imports = "skip"
 ignore_missing_imports = true

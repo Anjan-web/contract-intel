@@ -4,13 +4,22 @@ import uuid
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    Response,
+    UploadFile,
+)
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from contract_intel.config import Settings, get_settings
-from contract_intel.db.models import Chunk, Document
+from contract_intel.db.models import Chunk, Document, DocumentStatus
 from contract_intel.db.session import get_session
 from contract_intel.ingestion.errors import (
     DuplicateDocumentError,
@@ -18,6 +27,9 @@ from contract_intel.ingestion.errors import (
     NoTextError,
 )
 from contract_intel.ingestion.service import ingest_document
+from contract_intel.retrieval.embeddings import Embedder
+from contract_intel.retrieval.indexing import SessionFactory, index_document
+from contract_intel.retrieval.providers import get_embedder, get_session_factory
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -30,6 +42,7 @@ class DocumentOut(BaseModel):
     sha256: str
     page_count: int
     status: str
+    error: str | None
     created_at: datetime
 
 
@@ -47,6 +60,8 @@ class ChunkOut(BaseModel):
 
 SessionDep = Annotated[Session, Depends(get_session)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
+SessionFactoryDep = Annotated[SessionFactory, Depends(get_session_factory)]
+EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
 
 
 def _detail(session: Session, document: Document) -> DocumentDetail:
@@ -68,8 +83,11 @@ def _get_or_404(session: Session, document_id: uuid.UUID) -> Document:
 @router.post("", status_code=201, response_model=DocumentDetail)
 def upload_document(
     file: Annotated[UploadFile, File(description="A text-based PDF contract")],
+    background_tasks: BackgroundTasks,
     session: SessionDep,
     settings: SettingsDep,
+    session_factory: SessionFactoryDep,
+    embedder: EmbedderDep,
 ) -> DocumentDetail:
     max_bytes = settings.max_upload_mb * 1024 * 1024
     data = file.file.read(max_bytes + 1)  # read one byte past the limit to detect oversize
@@ -94,6 +112,33 @@ def upload_document(
         ) from exc
     except (InvalidPdfError, NoTextError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    # Embedding takes seconds, so it runs after the response. The document is
+    # "processing" until it finishes, then "ready" (or "failed" with the reason).
+    background_tasks.add_task(
+        index_document, document.id, session_factory, embedder, settings.index_batch_size
+    )
+    return _detail(session, document)
+
+
+@router.post("/{document_id}/reindex", status_code=202, response_model=DocumentDetail)
+def reindex_document(
+    document_id: uuid.UUID,
+    background_tasks: BackgroundTasks,
+    session: SessionDep,
+    settings: SettingsDep,
+    session_factory: SessionFactoryDep,
+    embedder: EmbedderDep,
+) -> DocumentDetail:
+    """Re-embed every chunk: use after a failure or after changing the embedding model."""
+    document = _get_or_404(session, document_id)
+    session.execute(update(Chunk).where(Chunk.document_id == document_id).values(embedding=None))
+    document.status = DocumentStatus.PROCESSING
+    document.error = None
+    session.commit()
+    background_tasks.add_task(
+        index_document, document_id, session_factory, embedder, settings.index_batch_size
+    )
     return _detail(session, document)
 
 

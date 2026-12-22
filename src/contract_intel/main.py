@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 
 from contract_intel import __version__
-from contract_intel.api import documents, health
+from contract_intel.api import documents, health, search
 from contract_intel.config import get_settings
 from contract_intel.logging import configure_logging, request_id_ctx
 
@@ -20,6 +20,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="Contract Intelligence API",
         version=__version__,
+        # Hide interactive docs in production.
         docs_url=None if settings.is_production else "/docs",
         redoc_url=None,
     )
@@ -44,6 +45,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(documents.router)
+    app.include_router(search.router)
     return app
 
 

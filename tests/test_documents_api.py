@@ -1,29 +1,11 @@
 import uuid
-from collections.abc import Iterator
 from pathlib import Path
 
-import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
-from contract_intel.config import Settings, get_settings
-from contract_intel.db.session import get_session
-from contract_intel.main import create_app
+from contract_intel.retrieval.providers import get_embedder
+from tests.fakes import FailingEmbedder, FakeEmbedder
 from tests.pdf_factory import make_blank_pdf, make_pdf
-
-
-@pytest.fixture
-def client(db_session: Session, tmp_path: Path) -> Iterator[TestClient]:
-    app = create_app()
-    app.dependency_overrides[get_session] = lambda: db_session
-    app.dependency_overrides[get_settings] = lambda: Settings(
-        _env_file=None,
-        upload_dir=tmp_path,
-        max_upload_mb=1,
-        chunk_max_chars=100,
-        chunk_overlap_chars=20,
-    )
-    yield TestClient(app)
 
 
 def _contract(tag: str = "") -> bytes:
@@ -105,3 +87,37 @@ def test_get_list_and_delete(client: TestClient, tmp_path: Path) -> None:
 def test_unknown_document_returns_404(client: TestClient) -> None:
     assert client.get(f"/documents/{uuid.uuid4()}").status_code == 404
     assert client.get(f"/documents/{uuid.uuid4()}/chunks").status_code == 404
+
+
+def test_upload_is_indexed_in_the_background_and_becomes_ready(client: TestClient) -> None:
+    created = _upload(client, _contract("e")).json()
+    assert created["status"] == "processing"  # what the upload response reported
+
+    doc = client.get(f"/documents/{created['id']}").json()
+    assert doc["status"] == "ready"
+    assert doc["error"] is None
+
+
+def test_embedding_failure_is_recorded_on_the_document(client: TestClient) -> None:
+    client.app.dependency_overrides[get_embedder] = lambda: FailingEmbedder()  # type: ignore[attr-defined]
+    doc_id = _upload(client, _contract("f")).json()["id"]
+
+    doc = client.get(f"/documents/{doc_id}").json()
+    assert doc["status"] == "failed"
+    assert "model exploded" in doc["error"]
+
+
+def test_reindex_recovers_a_failed_document(client: TestClient) -> None:
+    app = client.app
+    app.dependency_overrides[get_embedder] = lambda: FailingEmbedder()  # type: ignore[attr-defined]
+    doc_id = _upload(client, _contract("g")).json()["id"]
+    assert client.get(f"/documents/{doc_id}").json()["status"] == "failed"
+
+    app.dependency_overrides[get_embedder] = lambda: FakeEmbedder()  # type: ignore[attr-defined]
+    res = client.post(f"/documents/{doc_id}/reindex")
+    assert res.status_code == 202
+    assert client.get(f"/documents/{doc_id}").json()["status"] == "ready"
+
+
+def test_reindex_unknown_document_returns_404(client: TestClient) -> None:
+    assert client.post(f"/documents/{uuid.uuid4()}/reindex").status_code == 404
