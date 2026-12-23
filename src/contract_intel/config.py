@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     llm_api_key: str | None = None  # only for hosted OpenAI-compatible endpoints
     llm_timeout_s: float = 300.0  # a 7B model on a laptop GPU can take a while per field
     extraction_top_k: int = 6  # excerpts shown to the model for each field
+    qa_top_k: int = 6  # excerpts shown to the model when answering a question
+    qa_max_retries: int = 2
+    # A second, short model call that checks the quotes really answer the question (a quote can
+    # be genuine yet about something else). Turn off to halve the latency.
+    qa_verify_answers: bool = True
     llm_num_ctx: int = 6144  # context window; Ollama's small default silently cuts long prompts
     extraction_max_retries: int = 2  # extra attempts when the model returns invalid JSON
 

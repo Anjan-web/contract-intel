@@ -119,3 +119,28 @@ def answer(
     return json.dumps(
         {"found": found, "value": value, "quote": quote, "page": page, "confidence": confidence}
     )
+
+
+class QueueLLM:
+    """A fake model that returns its replies in order (the last one repeats). Records prompts."""
+
+    def __init__(self, *replies: str | Exception) -> None:
+        self._replies = list(replies)
+        self.prompts: list[str] = []
+        self.systems: list[str] = []
+
+    def generate_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+        self.systems.append(system)
+        self.prompts.append(user)
+        reply = self._replies.pop(0) if len(self._replies) > 1 else self._replies[0]
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+def qa_reply(answer: str, quotes: list[str], *, answerable: bool = True) -> str:
+    return json.dumps({"answerable": answerable, "answer": answer, "quotes": quotes})
+
+
+def verdict_reply(directly_answers: bool, reason: str = "because") -> str:
+    return json.dumps({"directly_answers": directly_answers, "reason": reason})

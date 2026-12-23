@@ -10,7 +10,8 @@ from contract_intel.config import Settings
 from contract_intel.db.models import DocumentStatus, Extraction, ExtractionStatus
 from contract_intel.extraction.fields import FIELDS, FIELDS_BY_NAME
 from contract_intel.extraction.prompts import SYSTEM_PROMPT
-from contract_intel.extraction.service import extract_field, normalise, run_extraction
+from contract_intel.extraction.service import extract_field, run_extraction
+from contract_intel.grounding import normalise, support_ratio
 from contract_intel.llm.base import LLMError
 from tests.fakes import FakeEmbedder, FakeReranker, ScriptedLLM, answer, make_document
 
@@ -254,7 +255,7 @@ def test_every_field_has_a_search_query_and_description(spec) -> None:  # type: 
     assert spec.name == spec.name.lower()
 
 
-from contract_intel.extraction.service import is_placeholder, support_ratio  # noqa: E402
+from contract_intel.extraction.service import is_placeholder  # noqa: E402
 
 
 @pytest.mark.parametrize(

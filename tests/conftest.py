@@ -62,5 +62,6 @@ def client(
         max_upload_mb=1,
         chunk_max_chars=100,
         chunk_overlap_chars=20,
+        qa_verify_answers=False,
     )
     yield TestClient(app)
