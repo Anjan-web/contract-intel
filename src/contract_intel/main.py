@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 
 from contract_intel import __version__
-from contract_intel.api import documents, health, search
+from contract_intel.api import documents, extraction, health, search
 from contract_intel.config import get_settings
 from contract_intel.logging import configure_logging, request_id_ctx
 
@@ -38,6 +38,10 @@ def create_app() -> FastAPI:
             request_id_ctx.reset(token)
         elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
         response.headers["x-request-id"] = rid
+        if response.headers.get("content-type") == "application/json":
+            # Without a charset, Windows PowerShell 5.1 decodes UTF-8 as Latin-1 (curly quotes
+            # turn into garbage), so say it explicitly.
+            response.headers["content-type"] = "application/json; charset=utf-8"
         logger.info(
             "%s %s -> %s (%sms)", request.method, request.url.path, response.status_code, elapsed_ms
         )
@@ -46,6 +50,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(documents.router)
     app.include_router(search.router)
+    app.include_router(extraction.router)
     return app
 
 

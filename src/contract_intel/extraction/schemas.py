@@ -1,0 +1,23 @@
+"""What we ask the model to return for each field.
+
+The schema is deliberately flat: no nulls or unions, because the constrained decoding in
+local servers handles plain types most reliably. Empty values mean "nothing here".
+"""
+
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class FieldAnswer(BaseModel):
+    found: bool = Field(description="true only if the excerpts state the answer")
+    value: str = Field(default="", description="the extracted value, or empty if not found")
+    quote: str = Field(
+        default="", description="exact words copied from the excerpts that support the value"
+    )
+    page: int = Field(default=0, description="the page number of the excerpt, 0 if not found")
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+
+
+def answer_schema() -> dict[str, Any]:
+    return FieldAnswer.model_json_schema()

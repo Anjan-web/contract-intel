@@ -1,5 +1,6 @@
 """Deterministic stand-ins for the ML models, plus a helper to build searchable documents."""
 
+import json
 import math
 import re
 import uuid
@@ -89,3 +90,32 @@ def make_document(
     # Commit, as the real ingestion does: the indexing job runs later and may roll back.
     session.commit()
     return document
+
+
+class ScriptedLLM:
+    """A fake language model. ``replies`` maps a field name to one reply, or a list of replies
+    given in turn (so retries can be tested). Every prompt it receives is recorded."""
+
+    def __init__(self, replies: dict[str, str | list[str] | Exception]) -> None:
+        self._replies = replies
+        self.prompts: list[tuple[str, str]] = []  # (field name, user prompt)
+
+    def generate_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
+        match = re.search(r"Field name: (\w+)", user)
+        assert match, "prompt must name the field"
+        name = match.group(1)
+        self.prompts.append((name, user))
+        reply = self._replies.get(name, json.dumps({"found": False}))
+        if isinstance(reply, Exception):
+            raise reply
+        if isinstance(reply, list):
+            return reply.pop(0) if len(reply) > 1 else reply[0]
+        return reply
+
+
+def answer(
+    value: str, quote: str, page: int = 1, confidence: float = 0.9, found: bool = True
+) -> str:
+    return json.dumps(
+        {"found": found, "value": value, "quote": quote, "page": page, "confidence": confidence}
+    )

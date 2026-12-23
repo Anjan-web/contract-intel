@@ -1,0 +1,106 @@
+"""LLM clients: local Ollama for development, any OpenAI-compatible server for deployment."""
+
+import json
+from typing import Any
+
+import httpx
+
+from contract_intel.llm.base import LLMError
+
+
+def _post(client: httpx.Client, url: str, payload: dict[str, Any], what: str) -> dict[str, Any]:
+    try:
+        response = client.post(url, json=payload)
+    except httpx.HTTPError as exc:
+        raise LLMError(f"could not reach {what} at {url}: {type(exc).__name__}: {exc}") from exc
+    if response.status_code != 200:
+        raise LLMError(f"{what} returned HTTP {response.status_code}: {response.text[:300]}")
+    try:
+        body = response.json()
+    except ValueError as exc:
+        raise LLMError(f"{what} returned a non-JSON response") from exc
+    if not isinstance(body, dict):
+        raise LLMError(f"{what} returned an unexpected response")
+    return body
+
+
+class OllamaClient:
+    """Talks to Ollama's native chat API, which can constrain output to a JSON schema."""
+
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        timeout_s: float = 300.0,
+        transport: httpx.BaseTransport | None = None,
+        num_ctx: int = 6144,
+    ) -> None:
+        self._model = model
+        self._num_ctx = num_ctx
+        self._url = base_url.rstrip("/") + "/api/chat"
+        self._client = httpx.Client(timeout=timeout_s, transport=transport)
+
+    def generate_json(self, *, system: str, user: str, schema: dict[str, Any]) -> str:
+        payload = {
+            "model": self._model,
+            "stream": False,
+            "format": schema,  # grammar-constrained decoding: the reply must fit the schema
+            # temperature 0 makes extraction repeatable; num_ctx stops long prompts being cut off
+            "options": {"temperature": 0, "num_ctx": self._num_ctx},
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        }
+        try:
+            body = _post(self._client, self._url, payload, "Ollama")
+        except LLMError as exc:
+            if "HTTP 404" in str(exc):
+                raise LLMError(
+                    f"Ollama does not have the model '{self._model}'. "
+                    f"Download it with: ollama pull {self._model}"
+                ) from exc
+            raise
+        message = body.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str):
+            raise LLMError("Ollama reply had no message content")
+        return content
+
+
+class OpenAICompatibleClient:
+    """Any server that speaks the OpenAI chat API (vLLM, Groq, OpenRouter, Together...)."""
+
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        api_key: str | None = None,
+        timeout_s: float = 300.0,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        self._model = model
+        self._url = base_url.rstrip("/") + "/chat/completions"
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        self._client = httpx.Client(timeout=timeout_s, transport=transport, headers=headers)
+
+    def generate_json(self, *, system: str, user: str, schema: dict[str, Any]) -> str:
+        # json_object mode is the widest-supported option, so describe the shape in the prompt.
+        shape = json.dumps(schema)
+        payload = {
+            "model": self._model,
+            "temperature": 0,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": f"{system}\n\nReply with JSON matching: {shape}"},
+                {"role": "user", "content": user},
+            ],
+        }
+        body = _post(self._client, self._url, payload, "the LLM server")
+        try:
+            content = body["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LLMError("LLM server reply had no message content") from exc
+        if not isinstance(content, str):
+            raise LLMError("LLM server reply had no message content")
+        return content
