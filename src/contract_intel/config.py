@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     extraction_top_k: int = 6  # excerpts shown to the model for each field
     qa_top_k: int = 6  # excerpts shown to the model when answering a question
     qa_max_retries: int = 2
+    risk_top_k: int = 5  # excerpts shown to the model for each risk rule
+    risk_max_retries: int = 2
     # A second, short model call that checks the quotes really answer the question (a quote can
     # be genuine yet about something else). Turn off to halve the latency.
     qa_verify_answers: bool = True

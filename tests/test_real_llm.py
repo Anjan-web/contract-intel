@@ -142,3 +142,61 @@ def test_model_check_accepts_an_answer_with_two_parties_periods() -> None:
         schema=verdict_schema(),
     )
     assert Verdict.model_validate_json(reply).directly_answers is True
+
+
+def _risk_check(rule_name: str, excerpt: str):  # type: ignore[no-untyped-def]
+    from contract_intel.retrieval.search import SearchHit
+    from contract_intel.risk.prompts import SYSTEM_PROMPT as RISK_SYSTEM
+    from contract_intel.risk.prompts import build_user_prompt as risk_prompt
+    from contract_intel.risk.rules import PRESENCE_RULES
+    from contract_intel.risk.schemas import RiskAnswer, risk_schema
+
+    rule = next(r for r in PRESENCE_RULES if r.name == rule_name)
+    hit = SearchHit(
+        chunk_id=uuid.uuid4(),
+        document_id=uuid.uuid4(),
+        filename="c.pdf",
+        page_number=2,
+        chunk_index=0,
+        text=excerpt,
+        score=0.0,
+        vector_rank=None,
+        keyword_rank=None,
+    )
+    get_settings.cache_clear()
+    reply = get_llm_client().generate_json(
+        system=RISK_SYSTEM, user=risk_prompt(rule, [hit], None), schema=risk_schema()
+    )
+    return RiskAnswer.model_validate_json(reply)
+
+
+def test_model_flags_unequal_termination_rights_with_a_real_quote() -> None:
+    from contract_intel.grounding import normalise
+
+    excerpt = (
+        "A. COMMISSION may terminate this Agreement for its convenience any time, in whole or "
+        "part, by giving CONSULTANT thirty-day (30-day) written notice thereof. C. CONSULTANT "
+        "may terminate this Agreement by giving the COMMISSION at least one hundred and twenty "
+        "(120) days advance written notice."
+    )
+    answer = _risk_check("one_sided_termination", excerpt)
+    assert answer.risky is True
+    assert answer.quote
+    assert all(
+        normalise(part) in normalise(excerpt)
+        for part in answer.quote.split("...")
+        if len(normalise(part)) > 8
+    )
+
+
+def test_model_does_not_flag_balanced_termination() -> None:
+    excerpt = (
+        "Either party may terminate this Agreement for convenience by giving the other party "
+        "thirty (30) days written notice."
+    )
+    assert _risk_check("one_sided_termination", excerpt).risky is False
+
+
+def test_model_does_not_invent_a_renewal_risk() -> None:
+    excerpt = "The Agreement ends on 31 December 2027. Any extension must be agreed in writing."
+    assert _risk_check("auto_renewal", excerpt).risky is False

@@ -101,11 +101,16 @@ class ScriptedLLM:
         self.prompts: list[tuple[str, str]] = []  # (field name, user prompt)
 
     def generate_json(self, *, system: str, user: str, schema: dict[str, object]) -> str:
-        match = re.search(r"Field name: (\w+)", user)
+        match = re.search(r"(?:Field|Rule) name: (\w+)", user)
         assert match, "prompt must name the field"
         name = match.group(1)
         self.prompts.append((name, user))
-        reply = self._replies.get(name, json.dumps({"found": False}))
+        default = (
+            json.dumps({"risky": False, "explanation": "", "quote": ""})
+            if "Rule name:" in user
+            else json.dumps({"found": False})
+        )
+        reply = self._replies.get(name, default)
         if isinstance(reply, Exception):
             raise reply
         if isinstance(reply, list):

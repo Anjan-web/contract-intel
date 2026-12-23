@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 
 from contract_intel import __version__
-from contract_intel.api import documents, extraction, health, qa, search
+from contract_intel.api import documents, extraction, health, qa, risks, search
 from contract_intel.config import get_settings
 from contract_intel.logging import configure_logging, request_id_ctx
 
@@ -52,6 +52,7 @@ def create_app() -> FastAPI:
     app.include_router(search.router)
     app.include_router(extraction.router)
     app.include_router(qa.router)
+    app.include_router(risks.router)
     return app
 
 

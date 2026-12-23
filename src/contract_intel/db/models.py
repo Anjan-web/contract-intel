@@ -42,6 +42,20 @@ class ExtractionStatus(enum.StrEnum):
     ERROR = "error"
 
 
+class RiskStatus(enum.StrEnum):
+    FLAGGED = "flagged"  # a risky clause exists, with a verified quote
+    MISSING = "missing"  # a protection we expect to see was not found anywhere
+    CLEAR = "clear"  # nothing risky found (or the expected clause is present)
+    UNVERIFIED = "unverified"  # the model suspected a risk but could not back it with real text
+    ERROR = "error"
+
+
+class Severity(enum.StrEnum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
 class Document(Base):
     __tablename__ = "documents"
 
@@ -63,6 +77,9 @@ class Document(Base):
         back_populates="document", cascade="all, delete-orphan", order_by="Chunk.chunk_index"
     )
     extractions: Mapped[list["Extraction"]] = relationship(
+        back_populates="document", cascade="all, delete-orphan"
+    )
+    risk_flags: Mapped[list["RiskFlag"]] = relationship(
         back_populates="document", cascade="all, delete-orphan"
     )
 
@@ -138,3 +155,27 @@ class Extraction(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     document: Mapped[Document] = relationship(back_populates="extractions")
+
+
+class RiskFlag(Base):
+    """The outcome of one risk rule for one document, with its evidence."""
+
+    __tablename__ = "risk_flags"
+    __table_args__ = (UniqueConstraint("document_id", "rule"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True
+    )
+    rule: Mapped[str] = mapped_column(String(50))
+    status: Mapped[RiskStatus] = mapped_column(Enum(RiskStatus, native_enum=False, length=20))
+    severity: Mapped[Severity] = mapped_column(Enum(Severity, native_enum=False, length=20))
+    explanation: Mapped[str | None] = mapped_column(Text, default=None)
+    quote: Mapped[str | None] = mapped_column(Text, default=None)  # verbatim evidence
+    page_number: Mapped[int | None] = mapped_column(Integer, default=None)
+    grounded: Mapped[bool] = mapped_column(Boolean, default=False)
+    error: Mapped[str | None] = mapped_column(Text, default=None)
+    model: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    document: Mapped[Document] = relationship(back_populates="risk_flags")
