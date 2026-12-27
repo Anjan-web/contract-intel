@@ -14,6 +14,7 @@ from fastapi import (
     Response,
     UploadFile,
 )
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -174,6 +175,23 @@ def list_chunks(
         .offset(offset)
     )
     return list(session.scalars(stmt))
+
+
+@router.get("/{document_id}/file")
+def get_document_file(
+    document_id: uuid.UUID, session: SessionDep, settings: SettingsDep
+) -> FileResponse:
+    """The original PDF, so the UI can show a cited page and highlight the quoted words."""
+    document = _get_or_404(session, document_id)
+    path = settings.upload_dir / f"{document_id}.pdf"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="original file is no longer stored")
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        filename=document.filename,
+        content_disposition_type="inline",
+    )
 
 
 @router.delete("/{document_id}", status_code=204)

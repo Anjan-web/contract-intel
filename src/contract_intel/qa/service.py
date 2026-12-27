@@ -16,6 +16,7 @@ from contract_intel.config import Settings
 from contract_intel.grounding import covers_key_terms, locate_quote
 from contract_intel.llm.base import LLMClient
 from contract_intel.llm.structured import ask_structured
+from contract_intel.pages import exact_page
 from contract_intel.qa.prompts import (
     SYSTEM_PROMPT,
     VERIFY_SYSTEM_PROMPT,
@@ -115,7 +116,8 @@ def answer_question(
         if source is None or (source.chunk_index, quote) in seen:
             continue  # not found in the contract text: do not show it as evidence
         seen.add((source.chunk_index, quote))
-        citations.append(Citation(source.page_number, quote, source.chunk_id, source.chunk_index))
+        page = exact_page(session, document_id, quote, source.page_number)
+        citations.append(Citation(page, quote, source.chunk_id, source.chunk_index))
 
     if not citations:
         logger.warning("answer withheld: none of the model's quotes were found in the contract")

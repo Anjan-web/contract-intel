@@ -26,6 +26,7 @@ from contract_intel.db.models import (
 from contract_intel.grounding import locate_quote
 from contract_intel.llm.base import LLMClient, LLMError
 from contract_intel.llm.structured import ask_structured
+from contract_intel.pages import exact_page
 from contract_intel.retrieval.embeddings import Embedder
 from contract_intel.retrieval.indexing import SessionFactory
 from contract_intel.retrieval.reranking import Reranker
@@ -140,6 +141,14 @@ def check_presence_rule(
     )
 
 
+def _page_of(
+    session: Session, document_id: uuid.UUID, quote: str | None, page: int | None
+) -> int | None:
+    if quote and page:
+        return exact_page(session, document_id, quote, page)
+    return page
+
+
 def _store(
     session: Session,
     document_id: uuid.UUID,
@@ -159,7 +168,7 @@ def _store(
             severity=severity,
             explanation=result.explanation,
             quote=result.quote,
-            page_number=result.page_number,
+            page_number=_page_of(session, document_id, result.quote, result.page_number),
             grounded=result.grounded,
             error=result.error,
             model=model,

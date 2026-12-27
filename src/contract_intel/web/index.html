@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contract Intelligence</title>
+  <meta name="description" content="Upload a contract, see its key terms and risks, and ask questions. Every answer points to the exact words on the page.">
+  <link rel="preload" href="fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-view="findings">
+  <div class="app">
+    <header class="topbar">
+      <button class="btn only-narrow" id="rail-toggle" type="button">Contracts</button>
+      <div class="brand">Contract Intelligence<span>Every answer shows its evidence</span></div>
+      <div class="spacer"></div>
+      <div class="view-switch" role="group" aria-label="View">
+        <button class="btn" type="button" data-view="findings" aria-pressed="true">Findings</button>
+        <button class="btn" type="button" data-view="document" aria-pressed="false">Document</button>
+      </div>
+    </header>
+
+    <main class="panes">
+      <section class="pane rail" aria-label="Contracts">
+        <div class="rail-actions">
+          <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+          <button class="drop" id="drop" type="button">
+            <strong>Upload a contract</strong>
+            Drop a PDF here or choose a file
+          </button>
+          <p class="upload-note" id="upload-note" role="alert" hidden></p>
+        </div>
+        <div class="scroll"><ul class="doc-list" id="doc-list"></ul><div id="doc-empty" class="empty" hidden>
+          <p>No contracts yet.</p><p>Upload a text-based PDF to begin.</p></div></div>
+      </section>
+
+      <section class="pane findings" aria-label="Findings">
+        <div class="pane-head findings-head" id="findings-head" hidden>
+          <div class="findings-title"><h2 id="doc-title"></h2><span class="sub" id="doc-sub"></span></div>
+          <div class="run-line">
+            <span class="status" id="run-status" role="status" aria-live="polite"></span>
+            <button class="btn primary" id="run-btn" type="button">Analyse contract</button>
+          </div>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" hidden>
+          <button class="tab" role="tab" id="tab-terms" data-tab="terms" aria-selected="true">Key terms</button>
+          <button class="tab" role="tab" id="tab-risks" data-tab="risks" aria-selected="false">Risks<span class="count" id="risk-count"></span></button>
+          <button class="tab" role="tab" id="tab-ask" data-tab="ask" aria-selected="false">Ask</button>
+        </div>
+        <div class="scroll" id="panel-terms" role="tabpanel" aria-labelledby="tab-terms"></div>
+        <div class="scroll" id="panel-risks" role="tabpanel" aria-labelledby="tab-risks" hidden></div>
+        <div class="ask" id="panel-ask" role="tabpanel" aria-labelledby="tab-ask" hidden></div>
+        <div class="empty" id="no-doc">
+          <p><strong>Choose or upload a contract.</strong></p>
+          <p>You will get its key terms, the risks worth a second look, and answers to your questions. Each one links to the words on the page.</p>
+        </div>
+      </section>
+
+      <section class="pane doc" aria-label="Document">
+        <div class="viewer-bar" id="viewer-bar" hidden>
+          <button class="btn" id="prev" type="button" aria-label="Previous page">Previous</button>
+          <span class="pageno" id="pageno" aria-live="polite"></span>
+          <button class="btn" id="next" type="button" aria-label="Next page">Next</button>
+          <span class="grow"></span>
+          <span class="quiet" id="viewer-msg"></span>
+        </div>
+        <div class="viewer-scroll" id="viewer-scroll">
+          <div class="viewer-empty" id="viewer-empty">The contract appears here. Select any finding to see the exact words highlighted.</div>
+          <div class="page-wrap" id="page-wrap" hidden>
+            <canvas id="canvas"></canvas>
+            <div class="hl-layer" id="hl-layer"></div>
+            <div class="textLayer" id="text-layer"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

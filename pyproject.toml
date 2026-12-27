@@ -32,6 +32,14 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+contract_intel = [
+    "web/*",
+    "web/fonts/*",
+    "web/vendor/*",
+    "web/vendor/standard_fonts/*",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

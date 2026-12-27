@@ -1,9 +1,13 @@
 import logging
+import mimetypes
 import time
 import uuid
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from contract_intel import __version__
 from contract_intel.api import documents, extraction, health, qa, risks, search
@@ -12,8 +16,20 @@ from contract_intel.logging import configure_logging, request_id_ctx
 
 logger = logging.getLogger(__name__)
 
+WEB_DIR = Path(__file__).parent / "web"
+
+
+def _register_mime_types() -> None:
+    # Browsers refuse module scripts that are not served as JavaScript, and on Windows the
+    # registry can map .js/.mjs to something else, so set them explicitly.
+    mimetypes.add_type("text/javascript", ".js")
+    mimetypes.add_type("text/javascript", ".mjs")
+    mimetypes.add_type("text/css", ".css")
+    mimetypes.add_type("font/woff2", ".woff2")
+
 
 def create_app() -> FastAPI:
+    _register_mime_types()
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_json)
 
@@ -53,6 +69,12 @@ def create_app() -> FastAPI:
     app.include_router(extraction.router)
     app.include_router(qa.router)
     app.include_router(risks.router)
+
+    @app.get("/", include_in_schema=False)
+    def root() -> RedirectResponse:
+        return RedirectResponse(url="/app/")
+
+    app.mount("/app", StaticFiles(directory=WEB_DIR, html=True), name="web")
     return app
 
 

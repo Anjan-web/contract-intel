@@ -21,6 +21,7 @@ from contract_intel.extraction.schemas import FieldAnswer, answer_schema
 from contract_intel.grounding import FILLER, locate_quote, support_ratio, tokens
 from contract_intel.llm.base import LLMClient, LLMError
 from contract_intel.llm.structured import ask_structured
+from contract_intel.pages import exact_page
 from contract_intel.retrieval.embeddings import Embedder
 from contract_intel.retrieval.indexing import SessionFactory
 from contract_intel.retrieval.reranking import Reranker
@@ -165,6 +166,14 @@ def extract_field(
     )
 
 
+def _page_of(
+    session: Session, document_id: uuid.UUID, quote: str | None, page: int | None
+) -> int | None:
+    if quote and page:
+        return exact_page(session, document_id, quote, page)
+    return page
+
+
 def _store(
     session: Session, document_id: uuid.UUID, spec: FieldSpec, result: FieldResult, model: str
 ) -> None:
@@ -179,7 +188,7 @@ def _store(
             field=spec.name,
             status=result.status,
             value=result.value,
-            page_number=result.page_number,
+            page_number=_page_of(session, document_id, result.quote, result.page_number),
             quote=result.quote,
             confidence=result.confidence,
             grounded=result.grounded,
