@@ -2,8 +2,9 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -62,6 +63,23 @@ class Settings(BaseSettings):
     # What the model costs, for the usage report. A local model is free (the default).
     llm_price_in_per_m: float = 0.0  # per million prompt tokens
     llm_price_out_per_m: float = 0.0  # per million completion tokens
+
+    # Deployment (Module 11)
+    demo_mode: bool = False  # shows a "sample contracts only" notice in the web app
+    max_pages: int = 0  # refuse PDFs with more pages than this; 0 means no limit
+    # One shared limit on the costly calls across all clients: protects a free model quota.
+    rate_limit_global_heavy_per_min: int = 0  # 0 means off
+    llm_rate_limit_retries: int = 5  # waits and retries when a hosted model says "slow down"
+    llm_extra_body: dict[str, Any] = {}  # extra request fields, e.g. {"reasoning_effort": "low"}
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg_driver(cls, value: str) -> str:
+        """Hosts hand out ``postgres://`` or ``postgresql://`` URLs; we use the psycopg 3 driver."""
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value[len(prefix) :]
+        return value
 
     @property
     def is_production(self) -> bool:

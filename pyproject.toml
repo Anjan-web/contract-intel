@@ -38,6 +38,7 @@ contract_intel = [
     "web/fonts/*",
     "web/vendor/*",
     "web/vendor/standard_fonts/*",
+    "web/samples/*",
 ]
 
 [tool.pytest.ini_options]

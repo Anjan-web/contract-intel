@@ -1,7 +1,9 @@
 """LLM clients: local Ollama for development, any OpenAI-compatible server for deployment."""
 
 import json
+import logging
 import time
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -9,16 +11,50 @@ import httpx
 from contract_intel.llm.base import LLMError
 from contract_intel.metrics import record_llm_call
 
+logger = logging.getLogger(__name__)
 
-def _post(client: httpx.Client, url: str, payload: dict[str, Any], what: str) -> dict[str, Any]:
+
+MAX_WAIT_S = 60.0  # never sleep longer than this for one retry
+
+
+def _wait_time(response: httpx.Response, attempt: int) -> float:
+    """How long to wait before retrying a refused request: what the server asks for, else 2, 4,
+    8... seconds."""
     try:
+        asked = float(response.headers.get("retry-after", ""))
+    except ValueError:
+        asked = 0.0
+    return min(MAX_WAIT_S, asked if asked > 0 else 2.0 ** (attempt + 1))
+
+
+def _post(
+    client: httpx.Client,
+    url: str,
+    payload: dict[str, Any],
+    what: str,
+    *,
+    retries: int = 0,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict[str, Any]:
+    """POST once, retrying when the server is busy. ``retries`` is how many times to wait and
+    try again after HTTP 429 (rate limit) or 503; hosted models with a free plan need this."""
+    attempt = 0
+    while True:
         try:
-            response = client.post(url, json=payload)
-        except httpx.TimeoutException:
-            # A busy or still-loading model often answers on the second try.
-            response = client.post(url, json=payload)
-    except httpx.HTTPError as exc:
-        raise LLMError(f"could not reach {what} at {url}: {type(exc).__name__}: {exc}") from exc
+            try:
+                response = client.post(url, json=payload)
+            except httpx.TimeoutException:
+                # A busy or still-loading model often answers on the second try.
+                response = client.post(url, json=payload)
+        except httpx.HTTPError as exc:
+            raise LLMError(f"could not reach {what} at {url}: {type(exc).__name__}: {exc}") from exc
+        if response.status_code in (429, 503) and attempt < retries:
+            wait = _wait_time(response, attempt)
+            logger.warning("%s is busy (HTTP %s); waiting %.0fs", what, response.status_code, wait)
+            sleep(wait)
+            attempt += 1
+            continue
+        break
     if response.status_code != 200:
         raise LLMError(f"{what} returned HTTP {response.status_code}: {response.text[:300]}")
     try:
@@ -96,8 +132,14 @@ class OpenAICompatibleClient:
         api_key: str | None = None,
         timeout_s: float = 300.0,
         transport: httpx.BaseTransport | None = None,
+        max_rate_limit_retries: int = 0,
+        extra_body: dict[str, Any] | None = None,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._model = model
+        self._retries = max_rate_limit_retries
+        self._extra_body = extra_body or {}
+        self._sleep = sleep
         self._url = base_url.rstrip("/") + "/chat/completions"
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._client = httpx.Client(timeout=timeout_s, transport=transport, headers=headers)
@@ -113,10 +155,18 @@ class OpenAICompatibleClient:
                 {"role": "system", "content": f"{system}\n\nReply with JSON matching: {shape}"},
                 {"role": "user", "content": user},
             ],
+            **self._extra_body,
         }
         started = time.perf_counter()
         try:
-            body = _post(self._client, self._url, payload, "the LLM server")
+            body = _post(
+                self._client,
+                self._url,
+                payload,
+                "the LLM server",
+                retries=self._retries,
+                sleep=self._sleep,
+            )
         except LLMError:
             record_llm_call(self._model, seconds=time.perf_counter() - started, ok=False)
             raise

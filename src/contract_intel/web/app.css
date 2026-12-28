@@ -112,12 +112,27 @@ button { cursor: pointer; }
 .drop strong { display: block; color: var(--ink); font-weight: 600; }
 .drop.over { border-color: var(--accent); background: var(--accent-soft); }
 .upload-note { margin: 8px 0 0; font-size: 12.5px; color: var(--high); }
+.demo-note {
+  margin: 10px 0 0; padding: 8px 10px; font-size: 12.5px; line-height: 1.4;
+  color: var(--ink); background: var(--accent-soft); border-radius: var(--r-m);
+}
+.samples { margin-top: 14px; }
+.samples h3 { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.samples ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sample {
+  display: block; width: 100%; text-align: left; padding: 8px 10px;
+  border: 1px solid var(--rule); border-radius: var(--r-m); background: #fff; color: var(--ink);
+}
+.sample:hover:not(:disabled) { border-color: var(--accent); }
+.sample:disabled { opacity: 0.6; }
+.sample strong { display: block; font-size: 13.5px; font-weight: 600; }
+.sample span { display: block; font-size: 12px; color: var(--muted); }
 
 .doc-list { list-style: none; margin: 0; padding: 0; }
 .doc-item { border-bottom: 1px solid var(--rule-soft); position: relative; }
 .doc-open {
   display: block; width: 100%; text-align: left; border: 0; background: none;
-  padding: 10px 44px 10px 16px; border-left: 3px solid transparent;
+  padding: 10px 64px 10px 16px; border-left: 3px solid transparent;
 }
 .doc-open:hover { background: #f6f7f9; }
 .doc-item.current .doc-open { background: var(--accent-soft); border-left-color: var(--accent); }

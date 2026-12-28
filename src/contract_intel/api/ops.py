@@ -27,3 +27,13 @@ def usage(settings: Annotated[Settings, Depends(_enabled)]) -> dict[str, object]
         "environment": settings.environment,
         "llm": metrics.llm_summary(settings.llm_price_in_per_m, settings.llm_price_out_per_m),
     }
+
+
+@router.get("/config")
+def public_config(settings: Annotated[Settings, Depends(get_settings)]) -> dict[str, object]:
+    """What the web app needs to know: the demo notice and the upload limits. Nothing secret."""
+    return {
+        "demo_mode": settings.demo_mode,
+        "max_upload_mb": settings.max_upload_mb,
+        "max_pages": settings.max_pages,
+    }

@@ -26,6 +26,7 @@ from contract_intel.ingestion.errors import (
     DuplicateDocumentError,
     InvalidPdfError,
     NoTextError,
+    TooManyPagesError,
 )
 from contract_intel.ingestion.service import ingest_document
 from contract_intel.retrieval.embeddings import Embedder
@@ -105,13 +106,14 @@ def upload_document(
             upload_dir=settings.upload_dir,
             chunk_max_chars=settings.chunk_max_chars,
             chunk_overlap_chars=settings.chunk_overlap_chars,
+            max_pages=settings.max_pages,
         )
     except DuplicateDocumentError as exc:
         raise HTTPException(
             status_code=409,
             detail={"message": "document already uploaded", "document_id": str(exc.document_id)},
         ) from exc
-    except (InvalidPdfError, NoTextError) as exc:
+    except (InvalidPdfError, NoTextError, TooManyPagesError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     # Embedding takes seconds, so it runs after the response. The document is

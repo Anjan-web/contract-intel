@@ -95,3 +95,11 @@ def test_file_missing_on_disk_is_404(client: TestClient, tmp_path: Path) -> None
     response = client.get(f"/documents/{document_id}/file")
     assert response.status_code == 404
     assert "no longer stored" in response.json()["detail"]
+
+
+def test_sample_contracts_are_served_and_are_pdfs(client: TestClient) -> None:
+    for name in ("consulting-insurance-trap", "freelancer-one-sided", "saas-subscription"):
+        r = client.get(f"/app/samples/{name}.pdf")
+        assert r.status_code == 200
+        assert r.headers["content-type"] == "application/pdf"
+        assert r.content.startswith(b"%PDF-")

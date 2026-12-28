@@ -73,6 +73,7 @@ def create_app() -> FastAPI:
 
     general_limiter = RateLimiter(settings.rate_limit_per_min)
     heavy_limiter = RateLimiter(settings.rate_limit_heavy_per_min)
+    global_limiter = RateLimiter(settings.rate_limit_global_heavy_per_min)
 
     @app.middleware("http")
     async def request_context(
@@ -85,6 +86,7 @@ def create_app() -> FastAPI:
         live = current_settings()
         general_limiter.per_minute = live.rate_limit_per_min  # follow the live settings
         heavy_limiter.per_minute = live.rate_limit_heavy_per_min
+        global_limiter.per_minute = live.rate_limit_global_heavy_per_min
         try:
             refused: float | None = None
             if path not in UNLIMITED_PATHS:
@@ -92,6 +94,8 @@ def create_app() -> FastAPI:
                 allowed, wait = general_limiter.allow(who)
                 if allowed and is_heavy(request.method, path):
                     allowed, wait = heavy_limiter.allow(f"heavy:{who}")
+                    if allowed:  # one budget for everybody, so a crowd cannot drain a model quota
+                        allowed, wait = global_limiter.allow("*")
                 if not allowed:
                     refused = wait
             if refused is not None:

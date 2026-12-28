@@ -15,5 +15,24 @@ services:
       timeout: 3s
       retries: 10
 
+  # The whole app in a container: `docker compose --profile full up --build`
+  # It talks to Ollama running on your own computer (the model is too big for a container).
+  app:
+    profiles: ["full"]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CI_DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/contract_intel
+      CI_LLM_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads:/data/uploads
+
 volumes:
   pgdata:
+  uploads:

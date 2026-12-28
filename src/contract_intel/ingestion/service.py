@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from contract_intel.db.models import Chunk, Document, DocumentStatus, Page
 from contract_intel.ingestion.chunking import chunk_pages
-from contract_intel.ingestion.errors import DuplicateDocumentError
+from contract_intel.ingestion.errors import DuplicateDocumentError, TooManyPagesError
 from contract_intel.ingestion.pdf import extract_pages
 
 logger = logging.getLogger(__name__)
@@ -23,6 +23,7 @@ def ingest_document(
     upload_dir: Path,
     chunk_max_chars: int,
     chunk_overlap_chars: int,
+    max_pages: int = 0,
 ) -> Document:
     digest = hashlib.sha256(data).hexdigest()
     existing = session.scalar(select(Document).where(Document.sha256 == digest))
@@ -31,6 +32,10 @@ def ingest_document(
 
     # Parse before touching the database so a bad file leaves no trace.
     pages = extract_pages(data)
+    if max_pages and len(pages) > max_pages:
+        raise TooManyPagesError(
+            f"This server accepts contracts of up to {max_pages} pages; this one has {len(pages)}."
+        )
     chunks = chunk_pages(pages, max_chars=chunk_max_chars, overlap_chars=chunk_overlap_chars)
 
     document = Document(

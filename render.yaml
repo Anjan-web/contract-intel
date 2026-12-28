@@ -1,0 +1,47 @@
+# Render Blueprint: one web service (this repo's Dockerfile) and one Postgres database.
+# New > Blueprint on render.com, pick this repo, then paste the model key when asked.
+databases:
+  - name: contract-intel-db
+    databaseName: contract_intel
+    user: contract_intel
+    plan: free
+
+services:
+  - type: web
+    name: contract-intel
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: CI_ENVIRONMENT
+        value: production
+      - key: CI_DATABASE_URL
+        fromDatabase:
+          name: contract-intel-db
+          property: connectionString
+      # The language model: an open model hosted by Groq, through its OpenAI-style API.
+      - key: CI_LLM_PROVIDER
+        value: openai_compatible
+      - key: CI_LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: CI_LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: CI_LLM_EXTRA_BODY
+        value: '{"reasoning_effort": "low"}'
+      - key: CI_LLM_API_KEY
+        sync: false  # you paste your Groq key in the Render dashboard; it never enters git
+      # 512 MB of memory is tight: skip the second search model (about 80 MB).
+      - key: CI_RERANKER_MODEL
+        value: ""
+      # A public link with no login: samples only, small files, and a shared spending cap.
+      - key: CI_DEMO_MODE
+        value: "true"
+      - key: CI_MAX_UPLOAD_MB
+        value: "5"
+      - key: CI_MAX_PAGES
+        value: "25"
+      - key: CI_RATE_LIMIT_HEAVY_PER_MIN
+        value: "10"
+      - key: CI_RATE_LIMIT_GLOBAL_HEAVY_PER_MIN
+        value: "40"

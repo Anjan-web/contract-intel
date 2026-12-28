@@ -15,6 +15,10 @@ class NoTextError(IngestionError):
     """The PDF has no extractable text (for example a scanned document)."""
 
 
+class TooManyPagesError(IngestionError):
+    """The PDF has more pages than this server accepts."""
+
+
 class DuplicateDocumentError(IngestionError):
     """A document with identical bytes was already ingested."""
 

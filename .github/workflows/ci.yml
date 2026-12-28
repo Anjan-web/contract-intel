@@ -36,3 +36,47 @@ jobs:
       - run: pytest
       - run: python -m contract_intel.evals offline
       - run: python -m contract_intel.evals check
+
+  image:
+    # Builds the Docker image and checks that it starts, migrates an empty database and serves.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: contract_intel
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t contract-intel .
+      - name: Start the container
+        run: |
+          docker run -d --name app --network host \
+            -e CI_DATABASE_URL=postgres://postgres:postgres@localhost:5432/contract_intel \
+            -e CI_ENVIRONMENT=production -e CI_DEMO_MODE=true -e PORT=8000 \
+            contract-intel
+      - name: Wait for it to answer
+        run: |
+          for i in $(seq 1 40); do
+            curl -fs http://localhost:8000/health && exit 0
+            sleep 3
+          done
+          docker logs app
+          exit 1
+      - name: Check the pages and headers
+        run: |
+          curl -fs http://localhost:8000/ready
+          curl -fs http://localhost:8000/config | grep '"demo_mode":true'
+          curl -fsI http://localhost:8000/app/ | grep -i content-security-policy
+          curl -fsI http://localhost:8000/app/samples/freelancer-one-sided.pdf | grep -i "application/pdf"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/docs)" = "404"
+      - if: failure()
+        run: docker logs app

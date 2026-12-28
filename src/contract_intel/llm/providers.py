@@ -18,5 +18,10 @@ def get_llm_client() -> LLMClient:
             num_ctx=settings.llm_num_ctx,
         )
     return OpenAICompatibleClient(
-        settings.llm_base_url, settings.llm_model, settings.llm_api_key, settings.llm_timeout_s
+        settings.llm_base_url,
+        settings.llm_model,
+        settings.llm_api_key,
+        settings.llm_timeout_s,
+        max_rate_limit_retries=settings.llm_rate_limit_retries,
+        extra_body=settings.llm_extra_body,
     )

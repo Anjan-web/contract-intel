@@ -39,6 +39,8 @@ const state = {
   clearOpen: false,
   confirmDelete: null,
   pollTimer: null,
+  docsTimer: null,
+  docsDelay: 0,
   pollStarted: 0,
 };
 
@@ -100,8 +102,13 @@ async function refreshDocs() {
       if (doc.id === state.currentId) startAnalysis();
     }
   }
+  // One timer only, backing off, so repeated calls can never stack up into several loops.
+  clearTimeout(state.docsTimer);
   if (state.docs.some((d) => d.status === "uploaded" || d.status === "processing")) {
-    setTimeout(refreshDocs, 1800);
+    state.docsDelay = Math.min((state.docsDelay || 1500) * 1.4, 10000);
+    state.docsTimer = setTimeout(refreshDocs, state.docsDelay);
+  } else {
+    state.docsDelay = 0;
   }
   if (state.currentId && !current()) selectDoc(null);
   else renderHead();
@@ -178,6 +185,50 @@ async function upload(file) {
     $("drop").disabled = false;
     $("file-input").value = "";
   }
+}
+
+/* ------------------------------------------------------------------ samples and demo notice */
+
+// Made-up contracts shipped with the app, each with a trap the checks should catch.
+const SAMPLES = [
+  { file: "consulting-insurance-trap.pdf", title: "Consulting agreement", note: "Insurance limits that look like a liability cap" },
+  { file: "freelancer-one-sided.pdf", title: "Freelancer agreement", note: "Pay-when-paid, non-compete, uncapped indemnity" },
+  { file: "saas-subscription.pdf", title: "SaaS subscription", note: "Automatic renewal and one-sided changes" },
+];
+
+async function useSample(sample, button) {
+  button.disabled = true;
+  try {
+    const response = await fetch(`samples/${sample.file}`);
+    if (!response.ok) throw new Error("Could not load the sample.");
+    const blob = await response.blob();
+    await upload(new File([blob], sample.file, { type: "application/pdf" }));
+  } catch (error) {
+    showUploadNote(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderSamples() {
+  const list = $("sample-list");
+  list.replaceChildren(...SAMPLES.map((sample) => {
+    const button = h("button", { class: "sample", type: "button" },
+      h("strong", {}, sample.title), h("span", {}, sample.note));
+    button.addEventListener("click", () => useSample(sample, button));
+    return h("li", {}, button);
+  }));
+}
+
+async function showDemoNotice() {
+  try {
+    const config = await api.config();
+    if (!config.demo_mode) return;
+    const pages = config.max_pages ? `, up to ${config.max_pages} pages` : "";
+    const note = $("demo-note");
+    note.textContent = `Public demo: please use the samples or non-confidential contracts (PDF up to ${config.max_upload_mb} MB${pages}).`;
+    note.hidden = false;
+  } catch { /* the notice is optional */ }
 }
 
 /* ------------------------------------------------------------------ selection */
@@ -547,6 +598,8 @@ document.querySelectorAll(".view-switch .btn").forEach((b) => b.addEventListener
 $("rail-toggle").addEventListener("click", () => document.body.classList.toggle("rail-open"));
 
 (async function init() {
+  renderSamples();
+  showDemoNotice();
   await refreshDocs();
   const match = location.hash.match(/doc=([0-9a-f-]{36})/i);
   if (match && state.docs.some((d) => d.id === match[1])) selectDoc(match[1]);

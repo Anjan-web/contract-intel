@@ -33,6 +33,7 @@ const json = (method, body) => ({
 });
 
 export const api = {
+  config: () => request("/config"),
   listDocuments: () => request("/documents?limit=100"),
   getDocument: (id) => request(`/documents/${id}`),
   upload: (file) => {
