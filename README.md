@@ -6,8 +6,9 @@ prove from the text is not shown.
 
 ![Findings next to the highlighted contract page](docs/screenshot.png)
 
-**Live demo:** _add your Render link here_ (free hosting: the first visit after a quiet period
-takes about a minute to wake up). It holds sample contracts only.
+**Live demo: [contract-intel-y0dl.onrender.com](https://contract-intel-y0dl.onrender.com)**
+(free hosting: the first visit after a quiet period takes about a minute to wake up). It holds
+sample contracts only, so click one under "Try a sample".
 
 ## What it does
 
