@@ -4,6 +4,7 @@ from collections.abc import Sequence
 
 from contract_intel.retrieval.search import SearchHit
 from contract_intel.risk.rules import PresenceRule
+from contract_intel.safety import neutralise
 
 SYSTEM_PROMPT = """You review excerpts of a legal contract for one specific risk, to help a \
 person decide what to ask a lawyer about. You do not give legal advice.
@@ -23,7 +24,7 @@ or complete a cut-off sentence.
 
 
 def format_excerpts(hits: Sequence[SearchHit]) -> str:
-    return "\n\n".join(f"[Page {hit.page_number}]\n{hit.text}" for hit in hits)
+    return "\n\n".join(f"[Page {hit.page_number}]\n{neutralise(hit.text)}" for hit in hits)
 
 
 def build_user_prompt(rule: PresenceRule, hits: Sequence[SearchHit], feedback: str | None) -> str:

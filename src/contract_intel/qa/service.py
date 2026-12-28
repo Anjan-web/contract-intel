@@ -7,6 +7,7 @@ discarded, and an answer left with no verified quote is withheld rather than sho
 
 import enum
 import logging
+import re
 import uuid
 from dataclasses import dataclass, field
 
@@ -31,6 +32,30 @@ from contract_intel.retrieval.search import hybrid_search
 logger = logging.getLogger(__name__)
 
 MAX_QUOTES = 3
+
+_LIABILITY_LIMIT_Q = re.compile(r"liab|liable", re.IGNORECASE)
+_LIMIT_WORDS = re.compile(r"\b(?:max\w*|cap\w*|limit\w*|ceiling|exceed\w*)\b", re.IGNORECASE)
+_LIABILITY_CAP_TEXT = re.compile(
+    r"limitation of liability|limit(?:s|ation)? (?:of|on) (?:its |the |each party's )?liability"
+    r"|aggregate liability|total liability|maximum liability|cap on liability"
+    r"|liab\w+[^.]{0,120}(?:shall|will) not exceed|liab\w+[^.]{0,80}limited to",
+    re.IGNORECASE,
+)
+
+
+def is_limit_question(question: str) -> bool:
+    """A question about the most a party can owe, where insurance wording is easily confused
+    with a liability cap."""
+    return bool(_LIABILITY_LIMIT_Q.search(question) and _LIMIT_WORDS.search(question))
+
+
+def insurance_not_a_cap(question: str, quotes: list[str]) -> bool:
+    """True when a liability-limit question is "answered" only with insurance requirements.
+    An insurance minimum is not a cap on what a party can be liable for."""
+    if not is_limit_question(question) or re.search(r"insur", question, re.IGNORECASE):
+        return False
+    text = " ".join(quotes)
+    return bool(re.search(r"insur", text, re.IGNORECASE)) and not _LIABILITY_CAP_TEXT.search(text)
 
 
 class QAError(Exception):
@@ -132,7 +157,18 @@ def answer_question(
         )
 
     quotes = [c.quote for c in citations]
-    if settings.qa_verify_answers and not covers_key_terms(question, quotes):
+    if insurance_not_a_cap(question, quotes):
+        return QAResult(
+            question,
+            QAStatus.NOT_FOUND,
+            pages_considered=pages,
+            message=(
+                "Only an insurance requirement was found, which is not a limit on liability, "
+                "so the contract does not appear to answer this question."
+            ),
+        )
+    needs_check = is_limit_question(question) or not covers_key_terms(question, quotes)
+    if settings.qa_verify_answers and needs_check:
         verdict = ask_structured(
             llm,
             Verdict,

@@ -230,10 +230,29 @@ def test_a_genuine_quote_about_something_else_is_rejected_by_the_check(
     assert result.status == QAStatus.NOT_FOUND
     assert result.answer is None
     assert result.citations == []
+    # An insurance requirement offered as a liability cap is refused by a plain rule, so the
+    # model check is not even needed.
+    assert result.message is not None and "insurance" in result.message
+    assert len(llm.prompts) == 1
+
+
+def test_the_check_rejects_related_but_different_text(db_session: Session) -> None:
+    from tests.fakes import verdict_reply
+
+    llm = QueueLLM(
+        qa_reply("Payment is due in a month.", ["liability insurance coverage in the minimum"]),
+        verdict_reply(False, "this is about insurance, not payment"),
+    )
+    result = _ask_verified(
+        db_session, llm, [(4, INSURANCE)], "What is the liability insurance payment deadline?"
+    )
+    assert result.status == QAStatus.NOT_FOUND
+    assert result.answer is None
+    assert result.citations == []
     assert result.message is not None and "page 4" in result.message
     assert len(llm.prompts) == 2
     assert "Proposed answer" in llm.prompts[1]
-    assert "minimum amount of one million" in llm.prompts[1]  # the verified quote, nothing else
+    assert "liability insurance coverage in the minimum" in llm.prompts[1]
 
 
 def test_an_answer_the_check_confirms_is_returned(db_session: Session) -> None:
@@ -303,8 +322,6 @@ def test_a_rejection_explains_itself(db_session: Session) -> None:
         qa_reply("One million.", ["liability insurance coverage in the minimum amount"]),
         verdict_reply(False, "this is a minimum insurance amount"),
     )
-    result = _ask_verified(
-        db_session, llm, [(4, INSURANCE)], "What is the maximum liability cap amount?"
-    )
+    result = _ask_verified(db_session, llm, [(4, INSURANCE)], "What is the payment amount?")
     assert result.message is not None
     assert "this is a minimum insurance amount" in result.message

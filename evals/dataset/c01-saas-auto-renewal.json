@@ -1,0 +1,191 @@
+{
+  "id": "c01-saas-auto-renewal",
+  "title": "SaaS subscription, vendor-friendly: auto-renewal, one-sided termination, unilateral changes, broad indemnity",
+  "tags": [
+    "saas",
+    "one-sided",
+    "auto-renewal"
+  ],
+  "pages": [
+    [
+      "SOFTWARE SUBSCRIPTION AGREEMENT",
+      "This Software Subscription Agreement (the \"Agreement\") is entered into as of March 1, 2025 (the \"Effective Date\") between Cloudbridge Software Inc., a Delaware corporation (the \"Provider\"), and Redwood Dental Group LLC, a Texas limited liability company (the \"Customer\").",
+      "1. SERVICES. The Provider will make its practice-management platform (the \"Service\") available to the Customer during the Term.",
+      "2. TERM AND RENEWAL. The initial term of this Agreement is twelve (12) months from the Effective Date. Thereafter this Agreement automatically renews for successive twelve (12) month terms unless either party gives written notice of non-renewal at least sixty (60) days before the end of the then-current term.",
+      "3. FEES AND PAYMENT. The Customer shall pay the annual subscription fee set out in the Order Form. Each invoice is due within thirty (30) days of the invoice date. Late amounts bear interest at 1.5% per month."
+    ],
+    [
+      "4. TERMINATION. The Provider may terminate this Agreement for convenience at any time by giving the Customer thirty (30) days written notice. The Customer may terminate this Agreement only if the Provider materially breaches it and fails to cure the breach within thirty (30) days after written notice. No fees are refundable on termination.",
+      "5. CHANGES. The Provider may modify the Service, its pricing and these terms at any time by posting the updated terms on its website. The Customer's continued use of the Service constitutes acceptance.",
+      "6. INDEMNIFICATION. The Customer shall indemnify, defend and hold harmless the Provider from and against any and all claims, losses, damages and expenses arising out of or relating to the Customer's use of the Service.",
+      "7. LIMITATION OF LIABILITY. The Provider's aggregate liability under this Agreement shall not exceed the fees paid by the Customer in the twelve (12) months preceding the claim.",
+      "8. CONFIDENTIALITY. Each party shall keep the other party's Confidential Information secret and use it only to perform this Agreement.",
+      "9. INTELLECTUAL PROPERTY. The Provider retains all intellectual property rights in the Service. The Customer retains ownership of its data.",
+      "10. GOVERNING LAW AND DISPUTES. This Agreement is governed by the laws of the State of Delaware. Any dispute shall be resolved by binding arbitration in Wilmington, Delaware."
+    ]
+  ],
+  "fields": {
+    "parties": {
+      "requires": [
+        [
+          "Cloudbridge"
+        ],
+        [
+          "Redwood"
+        ]
+      ],
+      "evidence": {
+        "quote": "between Cloudbridge Software Inc., a Delaware corporation",
+        "page": 1
+      }
+    },
+    "effective_date": {
+      "requires": [
+        [
+          "March 1, 2025",
+          "1 March 2025"
+        ]
+      ],
+      "evidence": {
+        "quote": "entered into as of March 1, 2025",
+        "page": 1
+      }
+    },
+    "term": {
+      "requires": [
+        [
+          "12",
+          "twelve"
+        ]
+      ],
+      "evidence": {
+        "quote": "The initial term of this Agreement is twelve (12) months",
+        "page": 1
+      }
+    },
+    "renewal": {
+      "requires": [
+        [
+          "automatic"
+        ],
+        [
+          "12",
+          "twelve"
+        ]
+      ],
+      "evidence": {
+        "quote": "automatically renews for successive twelve (12) month terms",
+        "page": 1
+      }
+    },
+    "termination_notice": {
+      "requires": [
+        [
+          "30",
+          "thirty"
+        ]
+      ],
+      "evidence": {
+        "quote": "by giving the Customer thirty (30) days written notice",
+        "page": 2
+      }
+    },
+    "payment_terms": {
+      "requires": [
+        [
+          "30",
+          "thirty"
+        ]
+      ],
+      "evidence": {
+        "quote": "Each invoice is due within thirty (30) days of the invoice date",
+        "page": 1
+      }
+    },
+    "liability_cap": {
+      "requires": [
+        [
+          "fees paid",
+          "12 months",
+          "twelve"
+        ]
+      ],
+      "evidence": {
+        "quote": "aggregate liability under this Agreement shall not exceed the fees paid by the Customer",
+        "page": 2
+      }
+    },
+    "governing_law": {
+      "requires": [
+        [
+          "Delaware"
+        ]
+      ],
+      "evidence": {
+        "quote": "governed by the laws of the State of Delaware",
+        "page": 2
+      }
+    }
+  },
+  "risks": {
+    "liability_cap_missing": "clear",
+    "confidentiality_missing": "clear",
+    "governing_law_missing": "clear",
+    "dispute_resolution_missing": "clear",
+    "ip_ownership_missing": "clear",
+    "one_sided_termination": "flagged",
+    "auto_renewal": "flagged",
+    "broad_indemnity": "flagged",
+    "unilateral_change": "flagged",
+    "restrictive_covenant": "clear",
+    "payment_risk": "clear"
+  },
+  "questions": [
+    {
+      "q": "How much notice must the Customer give to stop the agreement renewing automatically?",
+      "answerable": true,
+      "requires": [
+        [
+          "60",
+          "sixty"
+        ]
+      ],
+      "evidence": {
+        "quote": "at least sixty (60) days before the end of the then-current term",
+        "page": 1
+      }
+    },
+    {
+      "q": "Can the Customer terminate this agreement for convenience?",
+      "answerable": true,
+      "requires": [
+        [
+          "breach"
+        ]
+      ],
+      "evidence": {
+        "quote": "The Customer may terminate this Agreement only if the Provider materially breaches it",
+        "page": 2
+      }
+    },
+    {
+      "q": "What interest is charged on late payments?",
+      "answerable": true,
+      "requires": [
+        [
+          "1.5"
+        ]
+      ],
+      "evidence": {
+        "quote": "Late amounts bear interest at 1.5% per month",
+        "page": 1
+      }
+    },
+    {
+      "q": "Does the Provider guarantee a minimum uptime for the Service?",
+      "answerable": false,
+      "requires": [],
+      "evidence": null
+    }
+  ]
+}

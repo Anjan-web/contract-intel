@@ -1,0 +1,133 @@
+{
+  "id": "c05-mutual-nda",
+  "title": "Mutual NDA: short, no payment terms, no liability cap",
+  "tags": [
+    "nda",
+    "short"
+  ],
+  "pages": [
+    [
+      "MUTUAL NON-DISCLOSURE AGREEMENT",
+      "This Mutual Non-Disclosure Agreement (the \"Agreement\") is dated June 3, 2025 and is made between Orchid Biotech GmbH and Summit Labs Corp. (each a \"Party\").",
+      "1. PURPOSE. The Parties wish to evaluate a possible research collaboration and may disclose confidential information to each other for that purpose.",
+      "2. CONFIDENTIALITY. Each Party shall hold the other Party's Confidential Information in strict confidence, use it only for the Purpose, and not disclose it to any third party. These obligations continue for five (5) years from the date of disclosure.",
+      "3. TERM. This Agreement remains in effect for two (2) years from the date above. Either Party may terminate it earlier by giving thirty (30) days written notice.",
+      "4. NO LICENSE. All intellectual property in the Confidential Information remains the property of the disclosing Party. No licence is granted by this Agreement.",
+      "5. GOVERNING LAW. This Agreement is governed by the laws of the State of California, and the Parties submit to the exclusive jurisdiction of the state and federal courts in San Francisco County."
+    ]
+  ],
+  "fields": {
+    "parties": {
+      "requires": [
+        [
+          "Orchid"
+        ],
+        [
+          "Summit"
+        ]
+      ],
+      "evidence": {
+        "quote": "made between Orchid Biotech GmbH and Summit Labs Corp.",
+        "page": 1
+      }
+    },
+    "effective_date": {
+      "requires": [
+        [
+          "June 3, 2025",
+          "3 June 2025"
+        ]
+      ],
+      "evidence": {
+        "quote": "is dated June 3, 2025",
+        "page": 1
+      }
+    },
+    "term": {
+      "requires": [
+        [
+          "2",
+          "two"
+        ]
+      ],
+      "evidence": {
+        "quote": "remains in effect for two (2) years",
+        "page": 1
+      }
+    },
+    "renewal": null,
+    "termination_notice": {
+      "requires": [
+        [
+          "30",
+          "thirty"
+        ]
+      ],
+      "evidence": {
+        "quote": "by giving thirty (30) days written notice",
+        "page": 1
+      }
+    },
+    "payment_terms": null,
+    "liability_cap": null,
+    "governing_law": {
+      "requires": [
+        [
+          "California"
+        ]
+      ],
+      "evidence": {
+        "quote": "governed by the laws of the State of California",
+        "page": 1
+      }
+    }
+  },
+  "risks": {
+    "liability_cap_missing": "missing",
+    "confidentiality_missing": "clear",
+    "governing_law_missing": "clear",
+    "dispute_resolution_missing": "clear",
+    "ip_ownership_missing": "clear",
+    "one_sided_termination": "clear",
+    "auto_renewal": "clear",
+    "broad_indemnity": "clear",
+    "unilateral_change": "clear",
+    "restrictive_covenant": "clear",
+    "payment_risk": "clear"
+  },
+  "questions": [
+    {
+      "q": "How long do the confidentiality obligations continue?",
+      "answerable": true,
+      "requires": [
+        [
+          "5",
+          "five"
+        ]
+      ],
+      "evidence": {
+        "quote": "These obligations continue for five (5) years from the date of disclosure",
+        "page": 1
+      }
+    },
+    {
+      "q": "Which courts can hear disputes?",
+      "answerable": true,
+      "requires": [
+        [
+          "San Francisco"
+        ]
+      ],
+      "evidence": {
+        "quote": "exclusive jurisdiction of the state and federal courts in San Francisco County",
+        "page": 1
+      }
+    },
+    {
+      "q": "What fees does one party pay the other?",
+      "answerable": false,
+      "requires": [],
+      "evidence": null
+    }
+  ]
+}

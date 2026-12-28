@@ -32,11 +32,16 @@ logger = logging.getLogger(__name__)
 UNGROUNDED_CONFIDENCE_CAP = 0.4  # the quote is not in the text we showed the model
 UNSUPPORTED_CONFIDENCE_CAP = 0.5  # the quote does not back up the value
 MIN_SUPPORT = 0.75
+# Why a field is "not found". Stored in the row's error column so a developer (and the eval
+# report) can tell "the model said no" from "the model's answer was a template blank".
+NOTE_MODEL_SAID_NO = "The model found no clear statement of this term in the excerpts."
+NOTE_PLACEHOLDER = "The model's answer was a template blank, not a value: {value!r}"
+NOTE_BLANK = "The value still contains a template blank, so it is not a usable answer: {value!r}"
 _PARENTHESISED = re.compile(r"\([^)]*\)|\[[^\]]*\]|_+")
 # A template blank inside a value: "(DATE)", "[NAME]", "____", or a bare capitalised DATE/TBD.
+# Only the capitals DATE/TBD count: "the Effective Date" is a defined term, not a blank.
 _BLANK = re.compile(
-    r"\(\s*(?:date|name|amount|tbd|insert[^)]*)\s*\)|\[[^\]]*\]|_{2,}|\b(?:DATE|TBD)\b",
-    re.IGNORECASE,
+    r"(?i:\(\s*(?:date|name|amount|tbd|insert[^)]*)\s*\)|\[[^\]]*\]|_{2,})|\b(?:DATE|TBD)\b"
 )
 _BLANK_WORDS = frozenset(["date", "name", "amount", "number", "address", "tbd", "blank", "insert"])
 
@@ -117,7 +122,7 @@ def extract_field(
     ]
     hits = opening + hits  # the opening of the contract first: that is where parties and dates live
     if not hits:
-        return FieldResult(ExtractionStatus.NOT_FOUND)
+        return FieldResult(ExtractionStatus.NOT_FOUND, error="No text was retrieved to read.")
 
     try:
         answer = ask_structured(
@@ -135,11 +140,13 @@ def extract_field(
         return FieldResult(ExtractionStatus.ERROR, error=answer)
 
     value = answer.value.strip()
-    if not answer.found or not value or is_placeholder(value):
-        return FieldResult(ExtractionStatus.NOT_FOUND)
+    if not answer.found:
+        return FieldResult(ExtractionStatus.NOT_FOUND, error=NOTE_MODEL_SAID_NO)
+    if not value or is_placeholder(value):
+        return FieldResult(ExtractionStatus.NOT_FOUND, error=NOTE_PLACEHOLDER.format(value=value))
     blank = contains_blank(value)
     if blank and spec.needs_concrete_value:
-        return FieldResult(ExtractionStatus.NOT_FOUND)
+        return FieldResult(ExtractionStatus.NOT_FOUND, error=NOTE_BLANK.format(value=value))
 
     quote = answer.quote.strip()
     source = locate_quote(quote, hits) if quote else None

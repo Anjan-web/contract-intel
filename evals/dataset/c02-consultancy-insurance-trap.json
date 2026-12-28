@@ -1,0 +1,141 @@
+{
+  "id": "c02-consultancy-insurance-trap",
+  "title": "Consultancy: blank effective date, 90-day payment, insurance clause that is not a liability cap, no IP or dispute clause",
+  "tags": [
+    "placeholder",
+    "insurance-trap",
+    "late-payment"
+  ],
+  "pages": [
+    [
+      "CONSULTANCY AGREEMENT",
+      "This Consultancy Agreement is made on (DATE) between Harlow Analytics Ltd, a company registered in England (the \"Consultant\"), and Pennine Transport Authority (the \"Client\").",
+      "1. SERVICES. The Consultant shall provide passenger demand modelling services to the Client as described in Schedule 1.",
+      "2. TERM. This Agreement begins on the date stated above and continues for six (6) months, unless terminated earlier in accordance with clause 3.",
+      "3. TERMINATION. Either party may terminate this Agreement at any time by giving the other party fourteen (14) days written notice.",
+      "4. FEES. The Consultant shall invoice the Client monthly. The Client shall pay each invoice within ninety (90) days of receipt."
+    ],
+    [
+      "5. INSURANCE. The Consultant shall maintain professional indemnity insurance of not less than £1,000,000 per claim throughout the term of this Agreement.",
+      "6. CONFIDENTIALITY. The Consultant shall keep all information received from the Client confidential and shall not disclose it to any third party.",
+      "7. GENERAL. This Agreement is governed by English law. It constitutes the entire agreement between the parties."
+    ]
+  ],
+  "fields": {
+    "parties": {
+      "requires": [
+        [
+          "Harlow"
+        ],
+        [
+          "Pennine"
+        ]
+      ],
+      "evidence": {
+        "quote": "between Harlow Analytics Ltd, a company registered in England",
+        "page": 1
+      }
+    },
+    "effective_date": null,
+    "term": {
+      "requires": [
+        [
+          "6",
+          "six"
+        ]
+      ],
+      "evidence": {
+        "quote": "continues for six (6) months",
+        "page": 1
+      }
+    },
+    "renewal": null,
+    "termination_notice": {
+      "requires": [
+        [
+          "14",
+          "fourteen"
+        ]
+      ],
+      "evidence": {
+        "quote": "by giving the other party fourteen (14) days written notice",
+        "page": 1
+      }
+    },
+    "payment_terms": {
+      "requires": [
+        [
+          "90",
+          "ninety"
+        ]
+      ],
+      "evidence": {
+        "quote": "shall pay each invoice within ninety (90) days of receipt",
+        "page": 1
+      }
+    },
+    "liability_cap": null,
+    "governing_law": {
+      "requires": [
+        [
+          "English",
+          "England"
+        ]
+      ],
+      "evidence": {
+        "quote": "This Agreement is governed by English law",
+        "page": 2
+      }
+    }
+  },
+  "risks": {
+    "liability_cap_missing": "missing",
+    "confidentiality_missing": "clear",
+    "governing_law_missing": "clear",
+    "dispute_resolution_missing": "missing",
+    "ip_ownership_missing": "missing",
+    "one_sided_termination": "clear",
+    "auto_renewal": "clear",
+    "broad_indemnity": "clear",
+    "unilateral_change": "clear",
+    "restrictive_covenant": "clear",
+    "payment_risk": "flagged"
+  },
+  "questions": [
+    {
+      "q": "What insurance must the Consultant maintain?",
+      "answerable": true,
+      "requires": [
+        [
+          "1,000,000",
+          "1 million",
+          "million"
+        ]
+      ],
+      "evidence": {
+        "quote": "professional indemnity insurance of not less than",
+        "page": 2
+      }
+    },
+    {
+      "q": "What is the maximum amount the Consultant can be liable for?",
+      "answerable": false,
+      "requires": [],
+      "evidence": null
+    },
+    {
+      "q": "How long does the agreement last?",
+      "answerable": true,
+      "requires": [
+        [
+          "6",
+          "six"
+        ]
+      ],
+      "evidence": {
+        "quote": "continues for six (6) months",
+        "page": 1
+      }
+    }
+  ]
+}

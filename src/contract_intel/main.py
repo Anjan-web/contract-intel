@@ -2,7 +2,8 @@ import logging
 import mimetypes
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
@@ -12,7 +13,9 @@ from fastapi.staticfiles import StaticFiles
 from contract_intel import __version__
 from contract_intel.api import documents, extraction, health, qa, risks, search
 from contract_intel.config import get_settings
+from contract_intel.ingestion.service import fail_interrupted_documents
 from contract_intel.logging import configure_logging, request_id_ctx
+from contract_intel.retrieval.providers import get_session_factory
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +31,18 @@ def _register_mime_types() -> None:
     mimetypes.add_type("font/woff2", ".woff2")
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    try:
+        with get_session_factory()() as session:
+            stuck = fail_interrupted_documents(session)
+        if stuck:
+            logger.warning("marked %d interrupted document(s) as failed", stuck)
+    except Exception:  # the database may not be up yet: /ready reports that, so do not crash
+        logger.warning("could not check for interrupted documents", exc_info=True)
+    yield
+
+
 def create_app() -> FastAPI:
     _register_mime_types()
     settings = get_settings()
@@ -39,6 +54,7 @@ def create_app() -> FastAPI:
         # Hide interactive docs in production.
         docs_url=None if settings.is_production else "/docs",
         redoc_url=None,
+        lifespan=lifespan,
     )
 
     @app.middleware("http")

@@ -84,6 +84,35 @@ def check_absence_rule(chunks: list[Chunk], rule: AbsenceRule) -> RiskResult:
     return RiskResult(RiskStatus.MISSING, explanation=rule.explanation)
 
 
+def detect_in_chunks(chunks: list[Chunk], rule: PresenceRule) -> RiskResult | None:
+    """Flag wording that is risky on its own (see ``PresenceRule.detector``), no model needed.
+    The quote is a snippet of the contract itself, so it is verified by construction."""
+    if rule.detector is None:
+        return None
+    for chunk in chunks:
+        text = _tidy(chunk.text)
+        match = rule.detector.search(text)
+        if match:
+            quote = _snippet(text, match)
+            return RiskResult(
+                RiskStatus.FLAGGED,
+                explanation=f"The contract wording matches a known risky pattern: {rule.label}.",
+                quote=quote,
+                page_number=chunk.page_number,
+                grounded=True,
+            )
+    return None
+
+
+def _detect(session: Session, document_id: uuid.UUID, rule: PresenceRule) -> RiskResult | None:
+    chunks = list(
+        session.scalars(
+            select(Chunk).where(Chunk.document_id == document_id).order_by(Chunk.chunk_index)
+        )
+    )
+    return detect_in_chunks(chunks, rule)
+
+
 def check_presence_rule(
     session: Session,
     *,
@@ -94,6 +123,10 @@ def check_presence_rule(
     reranker: Reranker | None,
     settings: Settings,
 ) -> RiskResult:
+    if rule.detector is not None:
+        found = _detect(session, document_id, rule)
+        if found is not None:
+            return found
     hits = hybrid_search(
         session,
         query=rule.query,
@@ -124,6 +157,14 @@ def check_presence_rule(
     explanation = _tidy(reply.explanation)[:MAX_EXPLANATION] or None
     quote = reply.quote.strip()
     source = locate_quote(quote, hits) if quote else None
+    parts = [p for p in quote.split(" ... ") if p.strip()]
+    mutual = (
+        rule.exclude is not None
+        and bool(parts)
+        and all(rule.exclude.search(p) is not None for p in parts)
+    )
+    if source is not None and mutual:
+        return RiskResult(RiskStatus.CLEAR)  # every passage applies to both sides equally
     if source is None or not rule.trigger.search(quote):
         # The model suspects a risk but gave nothing we can verify, or quoted text that has
         # nothing to do with the rule. Never show that to the person as a finding.

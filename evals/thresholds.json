@@ -1,0 +1,46 @@
+{
+  "offline": [
+    {
+      "metric": "absence_rules.precision",
+      "min": 1.0
+    },
+    {
+      "metric": "absence_rules.recall",
+      "min": 1.0
+    }
+  ],
+  "model": [
+    {
+      "metric": "extraction.accuracy",
+      "min": 0.9
+    },
+    {
+      "metric": "extraction.hallucination_rate",
+      "max": 0.05
+    },
+    {
+      "metric": "extraction.grounded_rate",
+      "min": 0.95
+    },
+    {
+      "metric": "risks.recall",
+      "min": 0.9
+    },
+    {
+      "metric": "risks.precision",
+      "min": 0.9
+    },
+    {
+      "metric": "qa.accuracy",
+      "min": 0.85
+    },
+    {
+      "metric": "qa.hallucination_rate",
+      "max": 0.1
+    },
+    {
+      "metric": "qa.retrieval_recall",
+      "min": 0.95
+    }
+  ]
+}

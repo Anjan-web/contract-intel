@@ -1,0 +1,154 @@
+{
+  "id": "c04-freelancer-one-sided",
+  "title": "Freelance contractor agreement: pay-when-paid, non-compete, uncapped indemnity, sole-discretion scope changes",
+  "tags": [
+    "freelance",
+    "one-sided",
+    "pay-when-paid",
+    "non-compete"
+  ],
+  "pages": [
+    [
+      "INDEPENDENT CONTRACTOR AGREEMENT",
+      "This Independent Contractor Agreement is effective January 15, 2026 and is between Brightwave Media Inc. (the \"Company\") and Maya Okafor (the \"Contractor\").",
+      "1. SERVICES AND SCOPE. The Contractor shall provide video editing services. The Company may change the scope of the Services at its sole discretion and the Contractor shall perform the revised Services at the same rate.",
+      "2. TERM. This Agreement begins on the effective date and continues for ninety (90) days.",
+      "3. COMPENSATION. The Company shall pay the Contractor within thirty (30) days after the Company receives payment from its client for the relevant work. The Company has no obligation to pay for work its client does not pay for.",
+      "4. TERMINATION. The Company may terminate this Agreement at any time, with or without cause, without notice. The Contractor may terminate this Agreement by giving the Company thirty (30) days written notice."
+    ],
+    [
+      "5. EXCLUSIVITY AND NON-COMPETE. During the term the Contractor shall work exclusively for the Company. For twelve (12) months after the term the Contractor shall not provide similar services to any competitor of the Company.",
+      "6. WORK PRODUCT. All work product created by the Contractor under this Agreement is owned exclusively by the Company.",
+      "7. INDEMNIFICATION. The Contractor shall indemnify and hold harmless the Company from any and all claims, losses and expenses of any kind arising from the Services.",
+      "8. CONFIDENTIALITY. The Contractor shall keep the Company's confidential information secret.",
+      "9. GOVERNING LAW. This Agreement is governed by the laws of the State of New York. Any action shall be brought in the courts located in New York County, New York."
+    ]
+  ],
+  "fields": {
+    "parties": {
+      "requires": [
+        [
+          "Brightwave"
+        ],
+        [
+          "Okafor",
+          "Maya"
+        ]
+      ],
+      "evidence": {
+        "quote": "between Brightwave Media Inc. (the \"Company\") and Maya Okafor",
+        "page": 1
+      }
+    },
+    "effective_date": {
+      "requires": [
+        [
+          "January 15, 2026",
+          "15 January 2026"
+        ]
+      ],
+      "evidence": {
+        "quote": "effective January 15, 2026",
+        "page": 1
+      }
+    },
+    "term": {
+      "requires": [
+        [
+          "90",
+          "ninety"
+        ]
+      ],
+      "evidence": {
+        "quote": "continues for ninety (90) days",
+        "page": 1
+      }
+    },
+    "renewal": null,
+    "termination_notice": {
+      "requires": [
+        [
+          "30",
+          "thirty"
+        ]
+      ],
+      "evidence": {
+        "quote": "by giving the Company thirty (30) days written notice",
+        "page": 1
+      }
+    },
+    "payment_terms": {
+      "requires": [
+        [
+          "30",
+          "thirty"
+        ]
+      ],
+      "evidence": {
+        "quote": "within thirty (30) days after the Company receives payment from its client",
+        "page": 1
+      }
+    },
+    "liability_cap": null,
+    "governing_law": {
+      "requires": [
+        [
+          "New York"
+        ]
+      ],
+      "evidence": {
+        "quote": "governed by the laws of the State of New York",
+        "page": 2
+      }
+    }
+  },
+  "risks": {
+    "liability_cap_missing": "missing",
+    "confidentiality_missing": "clear",
+    "governing_law_missing": "clear",
+    "dispute_resolution_missing": "clear",
+    "ip_ownership_missing": "clear",
+    "one_sided_termination": "flagged",
+    "auto_renewal": "clear",
+    "broad_indemnity": "flagged",
+    "unilateral_change": "flagged",
+    "restrictive_covenant": "flagged",
+    "payment_risk": "flagged"
+  },
+  "questions": [
+    {
+      "q": "Can the Contractor work for other clients during the term?",
+      "answerable": true,
+      "requires": [
+        [
+          "exclusive",
+          "not",
+          "no"
+        ]
+      ],
+      "evidence": {
+        "quote": "the Contractor shall work exclusively for the Company",
+        "page": 2
+      }
+    },
+    {
+      "q": "When does the Company have to pay the Contractor?",
+      "answerable": true,
+      "requires": [
+        [
+          "client"
+        ]
+      ],
+      "evidence": {
+        "quote": "after the Company receives payment from its client",
+        "page": 1
+      }
+    },
+    {
+      "q": "Is there a limit on how much the Contractor can be held liable for?",
+      "answerable": false,
+      "requires": [],
+      "evidence": null
+    }
+  ]
+}

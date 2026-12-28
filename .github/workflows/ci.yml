@@ -34,3 +34,5 @@ jobs:
       - run: alembic upgrade head
       - run: alembic check
       - run: pytest
+      - run: python -m contract_intel.evals offline
+      - run: python -m contract_intel.evals check

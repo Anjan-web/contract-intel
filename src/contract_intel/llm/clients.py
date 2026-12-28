@@ -10,7 +10,11 @@ from contract_intel.llm.base import LLMError
 
 def _post(client: httpx.Client, url: str, payload: dict[str, Any], what: str) -> dict[str, Any]:
     try:
-        response = client.post(url, json=payload)
+        try:
+            response = client.post(url, json=payload)
+        except httpx.TimeoutException:
+            # A busy or still-loading model often answers on the second try.
+            response = client.post(url, json=payload)
     except httpx.HTTPError as exc:
         raise LLMError(f"could not reach {what} at {url}: {type(exc).__name__}: {exc}") from exc
     if response.status_code != 200:

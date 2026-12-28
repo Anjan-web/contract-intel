@@ -1,0 +1,173 @@
+{
+  "id": "c03-msa-balanced",
+  "title": "Master services agreement, balanced and complete: renewal only by agreement, mutual narrow indemnity (should be clear)",
+  "tags": [
+    "balanced",
+    "should-be-clear"
+  ],
+  "pages": [
+    [
+      "MASTER SERVICES AGREEMENT",
+      "This Master Services Agreement is made as of 1 July 2025 between Alder & Finch Engineering LLP (the \"Supplier\") and Kestrel Retail Holdings plc (the \"Customer\").",
+      "1. TERM. This Agreement commences on 1 July 2025 and continues for two (2) years (the \"Initial Term\"). The parties may renew it for further periods of one (1) year by written agreement signed by both parties before the Initial Term ends.",
+      "2. CHANGES. No change to this Agreement or to any Statement of Work is effective unless agreed in writing and signed by both parties.",
+      "3. FEES. The Supplier shall invoice monthly in arrears and the Customer shall pay each undisputed invoice within thirty (30) days of receipt."
+    ],
+    [
+      "4. TERMINATION. Either party may terminate this Agreement for convenience by giving the other party sixty (60) days written notice. Either party may terminate immediately by written notice if the other commits a material breach that is not remedied within thirty (30) days of notice.",
+      "5. LIMITATION OF LIABILITY. Each party's total liability to the other arising under this Agreement in any contract year shall not exceed the total fees paid or payable in that contract year. Nothing in this Agreement limits liability for death or personal injury caused by negligence, or for fraud.",
+      "6. INDEMNITY. Each party shall indemnify the other against third-party claims that materials it supplies infringe intellectual property rights, provided the indemnified party notifies it promptly and allows it to control the defence."
+    ],
+    [
+      "7. CONFIDENTIALITY. Each party shall keep confidential all non-public information of the other party and shall use it only for the purposes of this Agreement. This obligation survives for five (5) years after termination.",
+      "8. INTELLECTUAL PROPERTY. Each party retains ownership of the intellectual property it owned before this Agreement. The Customer owns the deliverables once paid for.",
+      "9. GOVERNING LAW AND DISPUTES. This Agreement is governed by the laws of England and Wales. The parties shall first try to resolve any dispute by mediation. If mediation fails, the courts of England and Wales have exclusive jurisdiction."
+    ]
+  ],
+  "fields": {
+    "parties": {
+      "requires": [
+        [
+          "Alder"
+        ],
+        [
+          "Kestrel"
+        ]
+      ],
+      "evidence": {
+        "quote": "between Alder & Finch Engineering LLP",
+        "page": 1
+      }
+    },
+    "effective_date": {
+      "requires": [
+        [
+          "1 July 2025",
+          "July 1, 2025"
+        ]
+      ],
+      "evidence": {
+        "quote": "is made as of 1 July 2025",
+        "page": 1
+      }
+    },
+    "term": {
+      "requires": [
+        [
+          "2",
+          "two"
+        ]
+      ],
+      "evidence": {
+        "quote": "continues for two (2) years",
+        "page": 1
+      }
+    },
+    "renewal": {
+      "requires": [
+        [
+          "written",
+          "both parties"
+        ]
+      ],
+      "evidence": {
+        "quote": "renew it for further periods of one (1) year by written agreement",
+        "page": 1
+      }
+    },
+    "termination_notice": {
+      "requires": [
+        [
+          "60",
+          "sixty"
+        ]
+      ],
+      "evidence": {
+        "quote": "by giving the other party sixty (60) days written notice",
+        "page": 2
+      }
+    },
+    "payment_terms": {
+      "requires": [
+        [
+          "30",
+          "thirty"
+        ]
+      ],
+      "evidence": {
+        "quote": "within thirty (30) days of receipt",
+        "page": 1
+      }
+    },
+    "liability_cap": {
+      "requires": [
+        [
+          "fees"
+        ]
+      ],
+      "evidence": {
+        "quote": "total liability to the other arising under this Agreement in any contract year shall not exceed",
+        "page": 2
+      }
+    },
+    "governing_law": {
+      "requires": [
+        [
+          "England"
+        ]
+      ],
+      "evidence": {
+        "quote": "governed by the laws of England and Wales",
+        "page": 3
+      }
+    }
+  },
+  "risks": {
+    "liability_cap_missing": "clear",
+    "confidentiality_missing": "clear",
+    "governing_law_missing": "clear",
+    "dispute_resolution_missing": "clear",
+    "ip_ownership_missing": "clear",
+    "one_sided_termination": "clear",
+    "auto_renewal": "clear",
+    "broad_indemnity": "clear",
+    "unilateral_change": "clear",
+    "restrictive_covenant": "clear",
+    "payment_risk": "clear"
+  },
+  "questions": [
+    {
+      "q": "How long do the confidentiality obligations last after termination?",
+      "answerable": true,
+      "requires": [
+        [
+          "5",
+          "five"
+        ]
+      ],
+      "evidence": {
+        "quote": "survives for five (5) years after termination",
+        "page": 3
+      }
+    },
+    {
+      "q": "Who owns the deliverables?",
+      "answerable": true,
+      "requires": [
+        [
+          "Customer"
+        ]
+      ],
+      "evidence": {
+        "quote": "The Customer owns the deliverables once paid for",
+        "page": 3
+      }
+    },
+    {
+      "q": "Does the Supplier provide a service level guarantee?",
+      "answerable": false,
+      "requires": [],
+      "evidence": null
+    }
+  ]
+}

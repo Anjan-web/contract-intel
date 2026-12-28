@@ -4,7 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from contract_intel.db.models import Chunk, Document, DocumentStatus, Page
@@ -63,3 +63,24 @@ def ingest_document(
         extra={"extra_fields": {"document_id": str(document.id), "pages": len(pages)}},
     )
     return document
+
+
+INTERRUPTED_MESSAGE = (
+    "Reading was interrupted because the server stopped. Delete it and upload again."
+)
+
+
+def fail_interrupted_documents(session: Session) -> int:
+    """At startup, mark documents still waiting to be read as failed.
+
+    Reading happens inside the server process, so anything unfinished when a process starts
+    was cut off by the previous one stopping. (This assumes one server process per database,
+    as in our Docker setup.) Without this they would sit in "processing" forever.
+    """
+    result = session.execute(
+        update(Document)
+        .where(Document.status.in_([DocumentStatus.UPLOADED, DocumentStatus.PROCESSING]))
+        .values(status=DocumentStatus.FAILED, error=INTERRUPTED_MESSAGE)
+    )
+    session.commit()
+    return int(getattr(result, "rowcount", 0) or 0)

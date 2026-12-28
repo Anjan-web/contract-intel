@@ -54,6 +54,18 @@ def test_presence_rules_are_complete(rule) -> None:  # type: ignore[no-untyped-d
         ),
         ("dispute_resolution_missing", "Disputes go to binding arbitration in Denver.", True),
         ("dispute_resolution_missing", "Venue shall be the courts of Dublin.", True),
+        (
+            "dispute_resolution_missing",
+            "Any action shall be brought in the courts located in New York County.",
+            True,
+        ),
+        (
+            "dispute_resolution_missing",
+            "Any lawsuit shall be filed in Franklin County, Ohio.",
+            True,
+        ),
+        ("dispute_resolution_missing", "The annual report shall be filed in the registry.", False),
+        ("dispute_resolution_missing", "Insurance forms are filed in the usual way.", False),
         ("ip_ownership_missing", "All work product is owned by the Client.", True),
         ("ip_ownership_missing", "The consultant shall invoice monthly.", False),
     ],

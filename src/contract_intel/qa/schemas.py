@@ -10,22 +10,24 @@ from pydantic import BaseModel, Field
 
 
 class QAAnswer(BaseModel):
-    answerable: bool = Field(description="true only if the excerpts contain the answer")
-    answer: str = Field(default="", description="the answer in at most three sentences")
+    # Order matters: the model writes the evidence and answer first and decides last, because a
+    # small model that must say yes or no before it has looked says "no" too often.
     quotes: list[str] = Field(
         default_factory=list, description="exact words from the excerpts that support the answer"
     )
+    answer: str = Field(default="", description="the answer in at most three sentences")
+    answerable: bool = Field(description="true only if the excerpts contain the answer")
 
 
 def answer_schema() -> dict[str, Any]:
     return {
         "type": "object",
         "properties": {
-            "answerable": {"type": "boolean"},
-            "answer": {"type": "string"},
             "quotes": {"type": "array", "items": {"type": "string"}},
+            "answer": {"type": "string"},
+            "answerable": {"type": "boolean"},
         },
-        "required": ["answerable", "answer", "quotes"],
+        "required": ["quotes", "answer", "answerable"],
     }
 
 
