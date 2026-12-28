@@ -56,17 +56,34 @@ def _tidy(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+_SENTENCE_END = re.compile(r"(?<![0-9])(?<=[.!?;])\s+(?=[A-Z0-9])")
+MAX_QUOTE = 320
+
+
 def _snippet(text: str, match: re.Match[str]) -> str:
-    """Some words either side of the match, never cut in the middle of a word."""
-    start = max(0, match.start() - SNIPPET_BEFORE)
-    end = min(len(text), match.end() + SNIPPET_AFTER)
-    if start > 0:
-        space = text.find(" ", start, match.start())
-        start = space + 1 if space != -1 else match.start()
-    if end < len(text):
-        space = text.rfind(" ", match.end(), end)
-        end = space if space != -1 else match.end()
-    return text[start:end]
+    """The sentence the match sits in, so a quote stays short enough to sit on one page.
+    Clause numbers ("7.") do not end a sentence. Never cut in the middle of a word."""
+    start = 0
+    end = len(text)
+    for boundary in _SENTENCE_END.finditer(text):
+        if boundary.end() <= match.start():
+            start = boundary.end()
+        elif boundary.start() >= match.end():
+            end = boundary.start()
+            break
+    sentence = text[start:end]
+    if len(sentence) <= MAX_QUOTE:
+        return sentence
+    # A very long sentence: keep some words either side of the match.
+    lo = max(start, match.start() - SNIPPET_BEFORE)
+    hi = min(end, match.end() + SNIPPET_AFTER)
+    if lo > start:
+        space = text.find(" ", lo, match.start())
+        lo = space + 1 if space != -1 else match.start()
+    if hi < end:
+        space = text.rfind(" ", match.end(), hi)
+        hi = space if space != -1 else match.end()
+    return text[lo:hi]
 
 
 def check_absence_rule(chunks: list[Chunk], rule: AbsenceRule) -> RiskResult:

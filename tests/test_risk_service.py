@@ -14,7 +14,12 @@ from contract_intel.risk.rules import (
     PRESENCE_RULES,
 )
 from contract_intel.risk.schemas import risk_schema
-from contract_intel.risk.service import check_absence_rule, check_presence_rule, run_risk_scan
+from contract_intel.risk.service import (
+    check_absence_rule,
+    check_presence_rule,
+    detect_in_chunks,
+    run_risk_scan,
+)
 from tests.fakes import FakeEmbedder, FakeReranker, ScriptedLLM, make_document
 
 SETTINGS = Settings(_env_file=None, risk_max_retries=2)
@@ -259,3 +264,17 @@ def test_snippets_start_and_end_on_whole_words() -> None:
     assert set(result.quote.split()) <= vocabulary  # every word whole, none cut in half
     assert "LIMITATION OF LIABILITY" in result.quote
     assert len(result.quote) < len(chunk.text)
+
+
+def test_detector_quote_is_one_sentence_without_the_clause_number() -> None:
+    text = (
+        "The Company owns the work. 7. INDEMNIFICATION. The Contractor shall indemnify the "
+        "Company from any and all claims, losses and expenses. 8. CONFIDENTIALITY. The "
+        "Contractor shall keep information secret."
+    )
+    rule = next(r for r in PRESENCE_RULES if r.name == "broad_indemnity")
+    result = detect_in_chunks([_chunk(0, 2, text)], rule)
+    assert result is not None and result.quote is not None
+    assert result.quote.endswith("expenses.")
+    assert "CONFIDENTIALITY" not in result.quote
+    assert "any and all" in result.quote

@@ -103,3 +103,13 @@ def test_sample_contracts_are_served_and_are_pdfs(client: TestClient) -> None:
         assert r.status_code == 200
         assert r.headers["content-type"] == "application/pdf"
         assert r.content.startswith(b"%PDF-")
+
+
+def test_viewer_cleanup_cannot_block_the_next_document() -> None:
+    """Regression: PDFDocumentProxy.destroy is not always there; calling it threw inside
+    close() and left the previous contract on screen when another one was selected."""
+    from importlib.resources import files
+
+    script = (files("contract_intel") / "web" / "viewer.js").read_text(encoding="utf-8")
+    assert "this.pdf.destroy()" not in script
+    assert "this.loadingTask.destroy()" in script

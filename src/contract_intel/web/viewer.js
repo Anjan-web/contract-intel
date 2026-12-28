@@ -51,6 +51,7 @@ export class Viewer {
     $("viewer-msg").textContent = "Loading the document";
     try {
       const task = pdfjs.getDocument({ url, standardFontDataUrl: FONT_URL });
+      this.loadingTask = task;
       const pdf = await task.promise;
       if (this.docId !== docId) return; // user switched away while loading
       this.pdf = pdf;
@@ -71,7 +72,9 @@ export class Viewer {
   close() {
     this.renderToken += 1;
     if (this.task) { try { this.task.cancel(); } catch { /* ignore */ } }
-    if (this.pdf) { this.pdf.destroy(); }
+    // Freeing the old file is best effort: it must never stop the next document from opening.
+    try { if (this.loadingTask) this.loadingTask.destroy(); } catch { /* ignore */ }
+    this.loadingTask = null;
     this.pdf = null;
     this.docId = null;
     this.pending = null;
