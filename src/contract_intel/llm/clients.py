@@ -1,11 +1,13 @@
 """LLM clients: local Ollama for development, any OpenAI-compatible server for deployment."""
 
 import json
+import time
 from typing import Any
 
 import httpx
 
 from contract_intel.llm.base import LLMError
+from contract_intel.metrics import record_llm_call
 
 
 def _post(client: httpx.Client, url: str, payload: dict[str, Any], what: str) -> dict[str, Any]:
@@ -26,6 +28,10 @@ def _post(client: httpx.Client, url: str, payload: dict[str, Any], what: str) ->
     if not isinstance(body, dict):
         raise LLMError(f"{what} returned an unexpected response")
     return body
+
+
+def _count(value: object) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
 
 
 class OllamaClient:
@@ -56,15 +62,23 @@ class OllamaClient:
                 {"role": "user", "content": user},
             ],
         }
+        started = time.perf_counter()
         try:
             body = _post(self._client, self._url, payload, "Ollama")
         except LLMError as exc:
+            record_llm_call(self._model, seconds=time.perf_counter() - started, ok=False)
             if "HTTP 404" in str(exc):
                 raise LLMError(
                     f"Ollama does not have the model '{self._model}'. "
                     f"Download it with: ollama pull {self._model}"
                 ) from exc
             raise
+        record_llm_call(
+            self._model,
+            seconds=time.perf_counter() - started,
+            prompt_tokens=_count(body.get("prompt_eval_count")),
+            completion_tokens=_count(body.get("eval_count")),
+        )
         message = body.get("message")
         content = message.get("content") if isinstance(message, dict) else None
         if not isinstance(content, str):
@@ -100,7 +114,20 @@ class OpenAICompatibleClient:
                 {"role": "user", "content": user},
             ],
         }
-        body = _post(self._client, self._url, payload, "the LLM server")
+        started = time.perf_counter()
+        try:
+            body = _post(self._client, self._url, payload, "the LLM server")
+        except LLMError:
+            record_llm_call(self._model, seconds=time.perf_counter() - started, ok=False)
+            raise
+        usage = body.get("usage")
+        usage = usage if isinstance(usage, dict) else {}
+        record_llm_call(
+            self._model,
+            seconds=time.perf_counter() - started,
+            prompt_tokens=_count(usage.get("prompt_tokens")),
+            completion_tokens=_count(usage.get("completion_tokens")),
+        )
         try:
             content = body["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:

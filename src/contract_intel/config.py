@@ -54,6 +54,15 @@ class Settings(BaseSettings):
     llm_num_ctx: int = 6144  # context window; Ollama's small default silently cuts long prompts
     extraction_max_retries: int = 2  # extra attempts when the model returns invalid JSON
 
+    # Security and operations (Module 9)
+    rate_limit_per_min: int = 240  # all requests from one client; 0 turns the limit off
+    rate_limit_heavy_per_min: int = 30  # uploads, questions, extraction, risk scans, search
+    trust_proxy_headers: bool = False  # read the client address from X-Forwarded-For
+    metrics_enabled: bool = True  # serve /metrics and /usage
+    # What the model costs, for the usage report. A local model is free (the default).
+    llm_price_in_per_m: float = 0.0  # per million prompt tokens
+    llm_price_out_per_m: float = 0.0  # per million completion tokens
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
